@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Plataforma Rota · Mesa de negócios de grãos</title>
+<meta name="description" content="Plataforma Rota: a mesa de negócios online dos clientes da Rota Agro Corretora. Ofertas de milho, soja, sorgo e trigo, propostas e mercado físico e futuro.">
+<meta name="theme-color" content="#0c140e">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="icon" href="img/logo.png">
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="">
+<link rel="stylesheet" href="plataforma.css?v=1">
+</head>
+<body>
+
+<div class="ticker" aria-label="Mercado de grãos ao vivo"><div class="ticker__trilho" id="ticker"><span class="tk">Carregando o mercado…</span></div></div>
+
+<!-- ============ ENTRADA ============ -->
+<section class="entrada" id="tela-entrada" hidden>
+  <div class="entrada__lado">
+    <a class="entrada__voltar" href="index.html">← Site da Rota</a>
+    <img class="entrada__logo" src="img/logo-rota.svg" alt="Rota Agro Corretora" width="220" height="87">
+    <h1>Plataforma <em>Rota</em></h1>
+    <p>A mesa de negócios online dos clientes da Rota. Veja as ofertas de grãos da região, faça sua proposta e acompanhe o mercado físico e futuro, com a Rota cuidando de cada negócio.</p>
+    <ul class="entrada__lista">
+      <li>Ofertas de compra e venda de milho, soja, sorgo e trigo</li>
+      <li>Proposta em 1 minuto, resposta do corretor na própria tela</li>
+      <li>Chicago, B3 e indicadores CEPEA atualizados</li>
+      <li>Seu nome só aparece para a Rota: o negócio é sigiloso</li>
+    </ul>
+    <div class="entrada__dono">
+      <img src="img/emanuel-rosto.jpg" alt="" width="56" height="56">
+      <span><b>Emanuel de Paula</b>Fundador e Diretor Comercial</span>
+    </div>
+  </div>
+  <div class="entrada__caixa">
+    <div class="demo-aviso" id="demo-aviso" hidden>
+      <b>Modo demonstração.</b> Tudo o que for feito aqui fica só neste aparelho. Escolha como quer entrar:
+      <div class="demo-aviso__bts">
+        <button class="bt bt--ouro" type="button" data-demo="cliente">Entrar como produtor</button>
+        <button class="bt" type="button" data-demo="comprador">Entrar como comprador</button>
+        <button class="bt bt--escuro" type="button" data-demo="equipe">Entrar como equipe Rota</button>
+      </div>
+    </div>
+    <div class="abas-entrada" role="tablist">
+      <button type="button" class="ativa" data-f="entrar" role="tab">Entrar</button>
+      <button type="button" data-f="cadastro" role="tab">Quero ser cliente</button>
+    </div>
+    <form class="form" id="f-entrar" novalidate>
+      <label class="campo"><span>E-mail</span><input name="email" type="email" autocomplete="email" required></label>
+      <label class="campo"><span>Senha</span><input name="senha" type="password" autocomplete="current-password" required minlength="6"></label>
+      <button class="bt bt--ouro bt--largo" type="submit">Entrar na plataforma</button>
+      <button class="link" type="button" id="esqueci">Esqueci minha senha</button>
+    </form>
+    <form class="form" id="f-cadastro" novalidate hidden>
+      <div class="dupla">
+        <label class="campo"><span>Nome completo</span><input name="nome" autocomplete="name" required></label>
+        <label class="campo"><span>WhatsApp</span><input name="telefone" autocomplete="tel" inputmode="tel" required placeholder="(34) 9 ...."></label>
+      </div>
+      <div class="dupla">
+        <label class="campo"><span>Cidade / fazenda</span><input name="cidade" required placeholder="Ex.: Coromandel"></label>
+        <label class="campo"><span>Você é</span><select name="tipo"><option value="produtor">Produtor (vendo grão)</option><option value="comprador">Comprador (compro grão)</option><option value="ambos">Os dois</option></select></label>
+      </div>
+      <label class="campo"><span>CPF ou CNPJ <small>(para o contrato)</small></span><input name="documento" inputmode="numeric"></label>
+      <div class="dupla">
+        <label class="campo"><span>E-mail</span><input name="email" type="email" autocomplete="email" required></label>
+        <label class="campo"><span>Crie uma senha</span><input name="senha" type="password" autocomplete="new-password" required minlength="6" placeholder="mínimo 6 letras ou números"></label>
+      </div>
+      <button class="bt bt--ouro bt--largo" type="submit">Pedir meu acesso</button>
+      <p class="miudo">A Rota confere o cadastro e libera o acesso. Seus dados ficam só com a Rota e servem para os contratos.</p>
+    </form>
+    <p class="aviso" id="entrada-aviso" hidden></p>
+  </div>
+</section>
+
+<!-- ============ ESPERANDO APROVAÇÃO ============ -->
+<section class="espera" id="tela-espera" hidden>
+  <img src="img/logo-rota.svg" alt="Rota Agro Corretora" width="200" height="79">
+  <h1>Cadastro recebido!</h1>
+  <p>A equipe da Rota vai conferir seus dados e liberar o acesso. Quer agilizar? Avise o corretor no WhatsApp.</p>
+  <a class="bt bt--ouro" id="espera-zap" target="_blank" rel="noopener" href="#">Avisar a Rota no WhatsApp</a>
+  <button class="link" type="button" data-sair>Sair</button>
+</section>
+
+<!-- ============ APLICATIVO ============ -->
+<div class="app" id="tela-app" hidden>
+  <header class="topo">
+    <a class="topo__marca" href="index.html" aria-label="Site da Rota"><img src="img/logo-rota.svg" alt="Rota Agro Corretora" width="140" height="55"></a>
+    <span class="topo__nome">Plataforma <em>Rota</em></span>
+    <span class="topo__demo" id="selo-demo" hidden>demonstração</span>
+    <div class="topo__eu"><span id="eu-nome"></span><button class="bt bt--mini" type="button" data-sair>Sair</button></div>
+  </header>
+  <nav class="menu" id="menu" aria-label="Seções da plataforma"></nav>
+  <main class="conteudo">
+
+    <section class="tela" id="t-mesa">
+      <div class="cabeca">
+        <div><p class="rotulo">Mesa de negócios</p><h1 id="ola">Ofertas abertas</h1></div>
+        <button class="bt bt--ouro" type="button" data-nova-oferta>+ Nova oferta</button>
+      </div>
+      <div class="resumo" id="mesa-resumo"></div>
+      <div class="mesa-mapa" id="mesa-mapa" role="region" aria-label="Mapa das ofertas por cidade"></div>
+      <div class="filtros" id="mesa-filtros"></div>
+      <div class="ofertas" id="mesa-lista"></div>
+    </section>
+
+    <section class="tela" id="t-minhas" hidden>
+      <div class="cabeca">
+        <div><p class="rotulo">Minhas ofertas</p><h1>O que eu coloquei na mesa</h1></div>
+        <button class="bt bt--ouro" type="button" data-nova-oferta>+ Nova oferta</button>
+      </div>
+      <p class="sub">Toda oferta passa pela Rota antes de ir para a mesa. Quem fizer proposta conversa com o corretor, nunca direto com você.</p>
+      <div class="ofertas" id="minhas-lista"></div>
+    </section>
+
+    <section class="tela" id="t-propostas" hidden>
+      <div class="cabeca"><div><p class="rotulo">Propostas</p><h1 id="prop-titulo">Minhas propostas</h1></div></div>
+      <div class="filtros" id="prop-filtros"></div>
+      <div class="lista" id="prop-lista"></div>
+    </section>
+
+    <section class="tela" id="t-mercado" hidden>
+      <div class="cabeca"><div><p class="rotulo">Mercado de grãos</p><h1>Físico e futuro</h1></div></div>
+      <div class="graos" id="graos">
+        <div class="graos__abas" role="tablist">
+          <button type="button" class="graos__aba ativa" data-g="fisico" role="tab">Físico · preço de hoje</button>
+          <button type="button" class="graos__aba" data-g="futuro" role="tab">Futuro · próximas safras</button>
+        </div>
+        <div class="graos__grade" id="graos-grade"><p class="graos__nota">Carregando o mercado…</p></div>
+        <p class="graos__nota" id="graos-nota"></p>
+      </div>
+    </section>
+
+    <section class="tela" id="t-cadastros" hidden>
+      <div class="cabeca"><div><p class="rotulo">Equipe Rota</p><h1>Clientes da plataforma</h1></div></div>
+      <div class="filtros" id="cad-filtros"></div>
+      <div class="lista" id="cad-lista"></div>
+    </section>
+
+    <section class="tela" id="t-analise" hidden>
+      <div class="cabeca">
+        <div><p class="rotulo">Equipe Rota</p><h1>Ofertas para conferir</h1></div>
+        <button class="bt bt--ouro" type="button" data-nova-oferta>+ Oferta da Rota</button>
+      </div>
+      <p class="sub">Confira preço, quantidade e qualidade antes de soltar na mesa. Só a equipe vê quem ofertou.</p>
+      <div class="ofertas" id="analise-lista"></div>
+    </section>
+
+  </main>
+  <a class="zap" id="zap-corretor" target="_blank" rel="noopener" href="#" aria-label="Falar com o corretor no WhatsApp">
+    <svg viewBox="0 0 32 32" aria-hidden="true"><path fill="currentColor" d="M16 3a13 13 0 0 0-11.2 19.6L3 29l6.6-1.7A13 13 0 1 0 16 3Zm0 23.6c-2 0-4-.6-5.7-1.6l-.4-.2-3.9 1 1-3.8-.3-.4A10.6 10.6 0 1 1 16 26.6Zm5.8-7.9c-.3-.2-1.9-1-2.2-1-.3-.1-.5-.2-.7.1l-1 1.3c-.2.2-.4.2-.7.1a8.7 8.7 0 0 1-4.3-3.8c-.3-.6.3-.5.9-1.7.1-.2 0-.4 0-.6l-1-2.4c-.3-.6-.5-.5-.7-.5h-.6a1.2 1.2 0 0 0-.9.4 3.7 3.7 0 0 0-1.1 2.7 6.4 6.4 0 0 0 1.3 3.4 14.6 14.6 0 0 0 5.6 5c2.1.9 2.9 1 4 .8a3.4 3.4 0 0 0 2.2-1.6 2.8 2.8 0 0 0 .2-1.6c-.1-.2-.3-.3-.7-.5Z"/></svg>
+    <span>Falar com o corretor</span>
+  </a>
+</div>
+
+<dialog class="janela" id="janela">
+  <form method="dialog" class="janela__caixa" id="janela-form" novalidate>
+    <header><h2 id="janela-titulo"></h2><button class="janela__x" value="x" aria-label="Fechar">×</button></header>
+    <div class="janela__corpo" id="janela-corpo"></div>
+    <footer id="janela-pe"></footer>
+  </form>
+</dialog>
+<div class="toast" id="toast" role="status" hidden></div>
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
+<script src="dados.js?v=7"></script>
+<script src="publicado.js?v=1" onerror="0"></script>
+<script src="plataforma-config.js?v=1"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
+<script src="mercado.js?v=5"></script>
+<script src="plataforma.js?v=1"></script>
+</body>
+</html>

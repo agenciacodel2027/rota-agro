@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 40" width="24" height="40">
+  <!-- espiga de trigo dourada: ornamento dos títulos de seção -->
+  <path d="M12 38 V8" stroke="#a87d0e" stroke-width="1.6" stroke-linecap="round"/>
+  <g fill="#efbd2e">
+    <path d="M12 3 q4 4 0 10 q-4 -6 0 -10z"/>
+    <path d="M12 13 q-7 -2 -8 -8 q7 1 8 8z"/><path d="M12 13 q7 -2 8 -8 q-7 1 -8 8z"/>
+    <path d="M12 20 q-7 -2 -8 -8 q7 1 8 8z"/><path d="M12 20 q7 -2 8 -8 q-7 1 -8 8z"/>
+    <path d="M12 27 q-7 -2 -8 -8 q7 1 8 8z"/><path d="M12 27 q7 -2 8 -8 q-7 1 -8 8z"/>
+  </g>
+</svg>

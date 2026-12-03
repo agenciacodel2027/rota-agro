@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="pt-BR">
 <head>
 <meta charset="utf-8">
@@ -9,7 +9,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,700&family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="">
-<link rel="stylesheet" href="estilo.css?v=10">
+<link rel="stylesheet" href="estilo.css?v=23">
 <link rel="icon" href="img/logo.png">
 </head>
 <body>
@@ -27,8 +27,8 @@
 </g>
 <text x="86" y="66" font-family="Manrope,Arial Black,sans-serif" font-weight="800" font-size="62" letter-spacing="-1" fill="#fff">ROTA</text>
 <rect x="88" y="74" width="232" height="4" rx="2" fill="#2f7a34"/>
-<text x="88" y="100" font-family="Manrope,Arial,sans-serif" font-weight="800" font-size="21" letter-spacing="1.2" fill="#fff">AGRO CORRETORA</text>
-<text x="88" y="121" font-family="Manrope,Arial,sans-serif" font-weight="700" font-style="italic" font-size="15" fill="#4fae4a">Solução em Agronegócio!</text>
+<text x="88" y="103" font-family="Manrope,Arial,sans-serif" font-weight="800" font-size="26" textLength="232" lengthAdjust="spacingAndGlyphs" fill="#fff">AGRO CORRETORA</text>
+<text x="88" y="124" font-family="Manrope,Arial,sans-serif" font-weight="700" font-style="italic" font-size="16" textLength="200" lengthAdjust="spacingAndGlyphs" fill="#5cc256">Solução em Agronegócio!</text>
 </svg>
     </a>
     <button class="hamb" id="hamb" type="button" aria-label="Abrir menu" aria-expanded="false" aria-controls="menu"><span></span><span></span><span></span></button>
@@ -39,6 +39,7 @@
       <a href="#oportunidades">Oportunidades</a>
       <a href="#quem">Quem somos</a>
       <a href="#negocio">Fazer negócio</a>
+      <a href="plataforma.html" class="menu__plataforma">Plataforma Rota</a>
     </nav>
     <a class="botao botao--pequeno js-zap" href="#negocio">Falar com o corretor</a>
   </div>
@@ -48,6 +49,7 @@
 
 <!-- ============ ABERTURA ============ -->
 <section class="abertura" id="inicio">
+  <div class="chuva-graos" aria-hidden="true"><span style="left:43%;animation-duration:16s;animation-delay:-12s"></span><span style="left:85%;animation-duration:14s;animation-delay:-2s"></span><span style="left:70%;animation-duration:15s;animation-delay:-11s"></span><span style="left:76%;animation-duration:14s;animation-delay:-16s"></span><span style="left:29%;animation-duration:14s;animation-delay:-2s"></span><span style="left:57%;animation-duration:20s;animation-delay:-2s"></span><span style="left:32%;animation-duration:15s;animation-delay:-17s"></span><span style="left:56%;animation-duration:14s;animation-delay:-18s"></span><span style="left:17%;animation-duration:17s;animation-delay:-20s"></span><span style="left:82%;animation-duration:23s;animation-delay:-1s"></span><span style="left:75%;animation-duration:23s;animation-delay:-12s"></span><span style="left:8%;animation-duration:17s;animation-delay:-1s"></span><span style="left:73%;animation-duration:16s;animation-delay:-9s"></span><span style="left:55%;animation-duration:16s;animation-delay:-17s"></span><span style="left:17%;animation-duration:23s;animation-delay:-9s"></span><span style="left:73%;animation-duration:24s;animation-delay:-5s"></span></div>
   <svg class="abertura__campo" viewBox="0 0 1440 820" preserveAspectRatio="xMaxYMax slice" aria-hidden="true">
     <defs>
       <linearGradient id="ceu" x1="0" y1="0" x2="0" y2="1">
@@ -90,9 +92,12 @@
     </g>
   </svg>
 
-  <figure class="abertura__dono">
-    <img src="img/emanuel-terno.jpg" onerror="this.onerror=null;this.src='img/emanuel.jpg'" alt="Emanuel de Paula, da Rota Agro Corretora" width="361" height="433">
-    <figcaption><b>Emanuel de Paula</b><span>Diretor Comercial · fale direto comigo</span></figcaption>
+  <figure class="abertura__dono abertura__dono--lavoura">
+    <picture>
+      <source srcset="img/emanuel-lavoura-recorte.webp" type="image/webp">
+      <img src="img/emanuel-lavoura-recorte.png" alt="Emanuel de Paula, fundador da Rota Agro Corretora, na lavoura de soja" width="1015" height="1120" fetchpriority="high">
+    </picture>
+    <figcaption><b>Emanuel de Paula</b><span>Fundador e Diretor Comercial</span></figcaption>
   </figure>
   <div class="abertura__texto">
     <p class="selo">Solução em agronegócio · Coromandel – MG</p>
@@ -102,7 +107,7 @@
       <a class="botao js-zap" href="#negocio">Quero negociar meus grãos</a>
       <a class="botao botao--vazado" href="#cotacoes">Ver cotações de hoje</a>
     </div>
-    <a class="abertura__chip js-zap" href="#negocio"><img src="img/emanuel.jpg" alt="" width="52" height="52"><span><b>Emanuel de Paula</b>Diretor Comercial · <i>fale no WhatsApp</i></span></a>
+    <a class="abertura__chip js-zap" href="#negocio"><img src="img/emanuel-rosto.jpg" alt="" width="52" height="52"><span><b>Emanuel de Paula</b>Diretor Comercial · <i>fale no WhatsApp</i></span></a>
     <ul class="abertura__provas">
       <li><b id="anos-casa">+3 anos</b> fazendo bons negócios</li>
       <li><b>+6 mil</b> seguidores no Instagram</li>
@@ -171,7 +176,7 @@
     <div class="mapa__texto revelar">
       <p class="rotulo">Onde atuamos</p>
       <h2>Do Alto Paranaíba para o mercado.</h2>
-      <p>Base em Coromandel e negócios com produtores e compradores de toda a região. Toque numa cidade para ver o preço do dia naquela praça.</p>
+      <p>Base em Coromandel e negócios com produtores e compradores de toda a região. Arraste, aproxime e toque numa cidade para ver o preço do dia naquela praça.</p>
       <ul class="mapa__lista" id="mapa-lista"></ul>
     </div>
     <div class="mapa__caixa revelar"><div id="mapa-leaflet" role="region" aria-label="Mapa da região de atuação"></div><button class="mapa__ativar" id="mapa-ativar" type="button">Toque para mexer no mapa</button></div>
@@ -234,8 +239,16 @@
 <!-- ============ MERCADO AGORA ============ -->
 <section class="secao secao--creme" id="mercado">
   <div class="secao__cabeca secao__cabeca--linha revelar">
-    <div><p class="rotulo">Mercado agora</p><h2>Chicago, B3 e dólar em tempo real.</h2></div>
-    <p class="secao__apoio secao__apoio--escuro">As referências que mexem no preço do seu grão, atualizadas o dia inteiro. Quer saber o que isso dá na sua saca? A gente traduz.</p>
+    <div><p class="rotulo">Mercado de grãos</p><h2>Físico e futuro, num lugar só.</h2></div>
+    <p class="secao__apoio secao__apoio--escuro">O preço da saca hoje nas praças e o que a bolsa já paga para as próximas safras. Quer saber o que isso dá no seu grão? A gente traduz.</p>
+  </div>
+  <div class="graos revelar" id="graos">
+    <div class="graos__abas" role="tablist">
+      <button type="button" class="graos__aba ativa" data-g="fisico" role="tab">Físico · preço de hoje</button>
+      <button type="button" class="graos__aba" data-g="futuro" role="tab">Futuro · próximas safras</button>
+    </div>
+    <div class="graos__grade" id="graos-grade"><p class="graos__nota">Carregando o mercado…</p></div>
+    <p class="graos__nota" id="graos-nota"></p>
   </div>
   <div class="mercado revelar">
     <div class="mercado__dolar" id="dolar-cartao">
@@ -265,7 +278,7 @@
 <section class="secao" id="quem">
   <div class="quem">
     <figure class="quem__foto revelar">
-      <img src="img/emanuel.jpg" alt="Emanuel de Paula, diretor comercial da Rota Agro Corretora" loading="lazy" width="361" height="433">
+      <img src="img/emanuel-lavoura.jpg" alt="Emanuel de Paula na lavoura de soja, com a camisa da Rota Agro Corretora" loading="lazy" width="720" height="864">
       <figcaption><b>Emanuel de Paula</b><span>Diretor Comercial</span></figcaption>
     </figure>
     <div class="quem__texto revelar">
@@ -275,6 +288,11 @@
       <blockquote>“Nossa missão é valorizar nossos parceiros e clientes, oferecendo oportunidades justas, seguras e competitivas.”</blockquote>
       <div class="equipe" id="equipe"></div>
     </div>
+  </div>
+  <div class="estrada revelar" aria-label="A Rota na estrada">
+    <figure><img src="img/carro-por-do-sol.jpg" alt="Carro da Rota Agro Corretora numa estrada de terra ao pôr do sol" loading="lazy" width="750" height="900"><figcaption>Na porteira do produtor</figcaption></figure>
+    <figure><img src="img/carro-carreta.jpg" alt="Carro da Rota Agro Corretora ao lado de uma carreta na lavoura colhida" loading="lazy" width="747" height="900"><figcaption>Do campo até a carga</figcaption></figure>
+    <figure><img src="img/tres-anos.jpg" alt="Arte dos 3 anos da Rota Agro Corretora, com Emanuel de Paula" loading="lazy" width="726" height="900"><figcaption>3 anos fazendo bons negócios</figcaption></figure>
   </div>
 </section>
 
@@ -302,6 +320,7 @@
       <p class="rotulo">Fazer negócio</p>
       <h2>Negocie pela plataforma Rota.</h2>
       <p>Oferte seu lote ou peça o grão que precisa em 30 segundos. Seu pedido entra direto na mesa de negócios da Rota e volta com proposta.</p>
+      <a class="botao botao--vazado botao--plataforma" href="plataforma.html">Já é cliente? Entre na Plataforma Rota →</a>
       <ul class="contatos" id="contatos"></ul>
     </div>
     <form class="form revelar" id="form-negocio" novalidate>
@@ -349,12 +368,12 @@
 </g>
 <text x="86" y="66" font-family="Manrope,Arial Black,sans-serif" font-weight="800" font-size="62" letter-spacing="-1" fill="#fff">ROTA</text>
 <rect x="88" y="74" width="232" height="4" rx="2" fill="#2f7a34"/>
-<text x="88" y="100" font-family="Manrope,Arial,sans-serif" font-weight="800" font-size="21" letter-spacing="1.2" fill="#fff">AGRO CORRETORA</text>
-<text x="88" y="121" font-family="Manrope,Arial,sans-serif" font-weight="700" font-style="italic" font-size="15" fill="#4fae4a">Solução em Agronegócio!</text>
+<text x="88" y="103" font-family="Manrope,Arial,sans-serif" font-weight="800" font-size="26" textLength="232" lengthAdjust="spacingAndGlyphs" fill="#fff">AGRO CORRETORA</text>
+<text x="88" y="124" font-family="Manrope,Arial,sans-serif" font-weight="700" font-style="italic" font-size="16" textLength="200" lengthAdjust="spacingAndGlyphs" fill="#5cc256">Solução em Agronegócio!</text>
 </svg>
       <p>Solução em agronegócio. Comércio de grãos, mercado físico e futuro.<br><span id="rodape-cidade">Coromandel – MG</span></p>
     </div>
-    <p class="rodape__nota"><span id="credito"></span><a class="rodape__painel" href="admin.html">Área da equipe</a><br>As cotações do site são referência e não garantem preço de fechamento.<br>© <span id="ano"></span> Rota Agro Corretora</p>
+    <p class="rodape__nota"><span id="credito"></span><a class="rodape__painel" href="plataforma.html">Plataforma Rota</a> · <a class="rodape__painel" href="admin.html">Área da equipe</a><br>As cotações do site são referência e não garantem preço de fechamento.<br>© <span id="ano"></span> Rota Agro Corretora</p>
   </div>
 </footer>
 
@@ -363,9 +382,9 @@
 </a>
 
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
-<script src="dados.js?v=6"></script>
+<script src="dados.js?v=7"></script>
 
-<script src="site.js?v=8"></script>
-<script src="mercado.js?v=4"></script>
+<script src="site.js?v=9"></script>
+<script src="mercado.js?v=5"></script>
 </body>
 </html>

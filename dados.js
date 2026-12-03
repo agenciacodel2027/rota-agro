@@ -1,4 +1,4 @@
-// =====================================================================
+﻿// =====================================================================
 //  ROTA AGRO CORRETORA — dados fixos do site (vindos do Instagram @rotaagrocorretora)
 //  Cotações e lotes do dia NÃO ficam aqui: a equipe muda pelo painel (admin.html),
 //  que grava o arquivo publicado.js. Campo sem dado = "PENDENTE".
@@ -17,7 +17,7 @@ window.ROTA = {
   instagram: "rotaagrocorretora",
 
   equipe: [
-    { nome: "Emanuel de Paula", cargo: "Diretor Comercial", whatsapp: "34998889570", foto: "img/emanuel.jpg" },
+    { nome: "Emanuel de Paula", cargo: "Diretor Comercial", whatsapp: "34998889570", foto: "img/emanuel-rosto.jpg" },
     { nome: "Silvana Duarte",   cargo: "Comercial",         whatsapp: "34988229089" },
     { nome: "José Hugo",        cargo: "Comercial",         whatsapp: "34988225555" }
   ],

@@ -718,6 +718,29 @@
   }
 
   function telaAtual() { irPara(($(".abas button.ativa") || {}).dataset ? $(".abas button.ativa").dataset.aba : "hoje"); }
+
+  // ---------------- negócios fechados na Plataforma Rota viram contrato aqui ----------------
+  (function importarDaPlataforma() {
+    let pend = [];
+    try { pend = JSON.parse(localStorage.getItem("rota_importar_contratos") || "[]"); } catch (e) {}
+    if (!pend.length) return;
+    const acharCliente = (p, tipo) => {
+      if (!p || !p.nome) return "";
+      let c = D.clientes.find((x) => (p.id && x.plataformaId === p.id) || x.nome.toLowerCase() === p.nome.toLowerCase());
+      if (!c) { c = { id: id(), nome: p.nome, tipo: p.tipo || tipo, etapa: "cliente", telefone: p.telefone || "", cidade: p.cidade || "", documento: p.documento || "", criado: hojeISO(), historico: [], plataformaId: p.id }; D.clientes.push(c); }
+      else c.etapa = "cliente";
+      (c.historico = c.historico || []).push({ data: hojeISO(), texto: "Negócio fechado pela Plataforma Rota" });
+      return c.id;
+    };
+    pend.forEach((n) => {
+      D.contratos.push({ id: id(), numero: proximoNumero(), data: n.data || hojeISO(), produto: n.produto, modalidade: n.modalidade, frete: n.frete, sacas: n.sacas, preco: n.preco,
+        localEntrega: n.localEntrega, obs: "Plataforma Rota. " + (n.obs || ""), comissaoTipo: "R$/saca", situacao: "fechado", entregas: [],
+        vendedorId: acharCliente(n.vendedor, "produtor"), compradorId: acharCliente(n.comprador, "comprador") });
+    });
+    salvar(); localStorage.removeItem("rota_importar_contratos");
+    setTimeout(() => avisar(pend.length + " negócio(s) da Plataforma Rota viraram contrato. Confira a comissão."), 400);
+  })();
+
   const inicio = location.hash.slice(1);
   irPara(["hoje", "contratos", "clientes", "lotes", "cotacoes", "redes", "pedidos", "config"].includes(inicio) ? inicio : "hoje");
 })();

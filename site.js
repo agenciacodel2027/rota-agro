@@ -166,3 +166,20 @@
   function fone(t) { var d = String(t).replace(/\D/g, ""); return d.length === 11 ? "(" + d.slice(0, 2) + ") " + d[2] + " " + d.slice(3, 7) + "-" + d.slice(7) : t; }
   function esc(x) { return String(x).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); }
 })();
+
+// Foto do Emanuel no início: o chapéu fica na altura da linha "Seu grão" (só em tela larga)
+(function () {
+  var fig = document.querySelector(".abertura__dono--lavoura"), h1 = document.querySelector(".abertura h1"), sec = document.querySelector(".abertura");
+  if (!fig || !h1 || !sec) return;
+  function alinhar() {
+    if (window.innerWidth <= 960) { fig.style.top = ""; fig.style.bottom = ""; return; }
+    var img = fig.querySelector("img"), alt = img.getBoundingClientRect().height || fig.getBoundingClientRect().height;
+    var topo = h1.getBoundingClientRect().top - sec.getBoundingClientRect().top;
+    fig.style.bottom = "auto";
+    fig.style.top = Math.max(70, topo - alt * 0.075) + "px"; // o chapéu começa a ~7,5% da altura da foto
+  }
+  window.addEventListener("resize", alinhar);
+  window.addEventListener("load", alinhar);
+  if (document.fonts) document.fonts.ready.then(alinhar);
+  alinhar();
+})();

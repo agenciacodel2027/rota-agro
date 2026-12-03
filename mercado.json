@@ -1,0 +1,312 @@
+{
+ "atualizado": "2026-12-03 14:21",
+ "fisico": {
+  "indicadores": [
+   {
+    "produto": "Soja",
+    "praca": "Porto de Paranaguá",
+    "valor": 166.14,
+    "var": 1.29,
+    "unidade": "R$/sc 60 kg",
+    "data": "02/12/2026",
+    "fonte": "CEPEA/Esalq"
+   },
+   {
+    "produto": "Milho",
+    "praca": "Campinas/SP",
+    "valor": 67.67,
+    "var": 0.33,
+    "unidade": "R$/sc 60 kg",
+    "data": "02/12/2026",
+    "fonte": "CEPEA/Esalq"
+   }
+  ],
+  "soja_pracas": [
+   {
+    "produto": "Soja",
+    "praca": "Sorriso/MT",
+    "valor": 137.75,
+    "var": -0.43,
+    "unidade": "R$/sc 60 kg"
+   },
+   {
+    "produto": "Soja",
+    "praca": "Jataí/GO",
+    "valor": 138.0,
+    "var": 0.73,
+    "unidade": "R$/sc 60 kg"
+   },
+   {
+    "produto": "Soja",
+    "praca": "Rio Verde/GO",
+    "valor": 138.0,
+    "var": 0.73,
+    "unidade": "R$/sc 60 kg"
+   },
+   {
+    "produto": "Soja",
+    "praca": "Oeste da Bahia/BA",
+    "valor": 150.25,
+    "var": 0.0,
+    "unidade": "R$/sc 60 kg"
+   },
+   {
+    "produto": "Soja",
+    "praca": "Porto de Paranaguá · disponível",
+    "valor": 167.0,
+    "var": 0.0,
+    "unidade": "R$/sc 60 kg"
+   },
+   {
+    "produto": "Soja",
+    "praca": "Porto de Paranaguá · jan/27",
+    "valor": 168.0,
+    "var": 0.0,
+    "unidade": "R$/sc 60 kg"
+   },
+   {
+    "produto": "Soja",
+    "praca": "Porto de Santos · fev/mar/2027",
+    "valor": 151.0,
+    "var": 0.0,
+    "unidade": "R$/sc 60 kg"
+   }
+  ],
+  "milho_pracas": [
+   {
+    "produto": "Milho",
+    "praca": "Sorriso/MT",
+    "valor": 43.4,
+    "var": -0.91,
+    "unidade": "R$/sc 60 kg"
+   },
+   {
+    "produto": "Milho",
+    "praca": "Jataí/GO",
+    "valor": 51.0,
+    "var": 0.0,
+    "unidade": "R$/sc 60 kg"
+   },
+   {
+    "produto": "Milho",
+    "praca": "Rio Verde/GO",
+    "valor": 51.0,
+    "var": 0.0,
+    "unidade": "R$/sc 60 kg"
+   },
+   {
+    "produto": "Milho",
+    "praca": "Oeste da Bahia/BA",
+    "valor": 59.83,
+    "var": 0.55,
+    "unidade": "R$/sc 60 kg"
+   },
+   {
+    "produto": "Milho",
+    "praca": "Machado/MG",
+    "valor": 60.0,
+    "var": 0.0,
+    "unidade": "R$/sc 60 kg"
+   },
+   {
+    "produto": "Milho",
+    "praca": "Campinas/SP",
+    "valor": 68.0,
+    "var": 0.0,
+    "unidade": "R$/sc 60 kg"
+   },
+   {
+    "produto": "Milho",
+    "praca": "Porto de Paranaguá · disponível",
+    "valor": 72.0,
+    "var": 0.0,
+    "unidade": "R$/sc 60 kg"
+   },
+   {
+    "produto": "Milho",
+    "praca": "Porto de Santos",
+    "valor": 66.0,
+    "var": 0.0,
+    "unidade": "R$/sc 60 kg"
+   }
+  ]
+ },
+ "futuro": {
+  "milho_b3": [
+   {
+    "produto": "Milho",
+    "bolsa": "B3",
+    "contrato": "Março/2027",
+    "valor": 74.43,
+    "var": -0.53,
+    "unidade": "R$/sc 60 kg"
+   },
+   {
+    "produto": "Milho",
+    "bolsa": "B3",
+    "contrato": "Maio/2027",
+    "valor": 73.87,
+    "var": -0.55,
+    "unidade": "R$/sc 60 kg"
+   },
+   {
+    "produto": "Milho",
+    "bolsa": "B3",
+    "contrato": "Julho/2027",
+    "valor": 73.7,
+    "var": -0.54,
+    "unidade": "R$/sc 60 kg"
+   },
+   {
+    "produto": "Milho",
+    "bolsa": "B3",
+    "contrato": "Setembro/2027",
+    "valor": 74.51,
+    "var": -0.45,
+    "unidade": "R$/sc 60 kg"
+   },
+   {
+    "produto": "Milho",
+    "bolsa": "B3",
+    "contrato": "Novembro/2027",
+    "valor": 77.15,
+    "var": -0.59,
+    "unidade": "R$/sc 60 kg"
+   }
+  ],
+  "soja_chicago": [
+   {
+    "produto": "Soja",
+    "bolsa": "Chicago",
+    "contrato": "Janeiro/27",
+    "valor": 12.7325,
+    "var": 0.18,
+    "unidade": "US$/bushel"
+   },
+   {
+    "produto": "Soja",
+    "bolsa": "Chicago",
+    "contrato": "Março/27",
+    "valor": 12.745,
+    "var": 0.31,
+    "unidade": "US$/bushel"
+   },
+   {
+    "produto": "Soja",
+    "bolsa": "Chicago",
+    "contrato": "Maio/27",
+    "valor": 12.79,
+    "var": 0.35,
+    "unidade": "US$/bushel"
+   },
+   {
+    "produto": "Soja",
+    "bolsa": "Chicago",
+    "contrato": "Julho/27",
+    "valor": 12.81,
+    "var": 0.31,
+    "unidade": "US$/bushel"
+   }
+  ],
+  "milho_chicago": [
+   {
+    "produto": "Milho",
+    "bolsa": "Chicago",
+    "contrato": "Dezembro/26",
+    "valor": 4.49,
+    "var": 0.67,
+    "unidade": "US$/bushel"
+   },
+   {
+    "produto": "Milho",
+    "bolsa": "Chicago",
+    "contrato": "Março/27",
+    "valor": 4.6475,
+    "var": 0.92,
+    "unidade": "US$/bushel"
+   },
+   {
+    "produto": "Milho",
+    "bolsa": "Chicago",
+    "contrato": "Maio/27",
+    "valor": 4.75,
+    "var": 1.01,
+    "unidade": "US$/bushel"
+   },
+   {
+    "produto": "Milho",
+    "bolsa": "Chicago",
+    "contrato": "Julho/27",
+    "valor": 4.83,
+    "var": 0.99,
+    "unidade": "US$/bushel"
+   }
+  ],
+  "trigo_chicago": [
+   {
+    "produto": "Trigo",
+    "bolsa": "Chicago",
+    "contrato": "Dezembro/26",
+    "valor": 5.645,
+    "var": 0.0,
+    "unidade": "US$/bushel"
+   },
+   {
+    "produto": "Trigo",
+    "bolsa": "Chicago",
+    "contrato": "Março/27",
+    "valor": 5.93,
+    "var": 0.21,
+    "unidade": "US$/bushel"
+   },
+   {
+    "produto": "Trigo",
+    "bolsa": "Chicago",
+    "contrato": "Maio/27",
+    "valor": 6.025,
+    "var": 0.33,
+    "unidade": "US$/bushel"
+   },
+   {
+    "produto": "Trigo",
+    "bolsa": "Chicago",
+    "contrato": "Julho/27",
+    "valor": 6.1125,
+    "var": 0.45,
+    "unidade": "US$/bushel"
+   }
+  ],
+  "chicago_agora": [
+   {
+    "produto": "Soja",
+    "valor": 12.6375,
+    "var": -0.75,
+    "unidade": "US$/bushel",
+    "hora": "03/12 14:11"
+   },
+   {
+    "produto": "Milho",
+    "valor": 4.6475,
+    "var": 0,
+    "unidade": "US$/bushel",
+    "hora": "03/12 14:11"
+   },
+   {
+    "produto": "Trigo",
+    "valor": 5.9025,
+    "var": -0.46,
+    "unidade": "US$/bushel",
+    "hora": "03/12 14:11"
+   }
+  ]
+ },
+ "fontes": [
+  "CEPEA/Esalq e cooperativas, via Notícias Agrícolas",
+  "B3 e CME Group (Chicago), via Notícias Agrícolas e Yahoo Finance",
+  "AwesomeAPI (dólar)"
+ ],
+ "dolar": {
+  "valor": 5.6518,
+  "var": 1.080228
+ }
+}

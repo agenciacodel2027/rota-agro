@@ -138,3 +138,6 @@ h1{font-size:30px}h2{font-size:19px;margin-bottom:14px}h2 small{font-family:var(
 .ped-ok{background:#eaf4e8;border-radius:12px;padding:14px;margin-top:14px;font-size:14px;line-height:1.6}
 .ped-erro{background:#fbe9e5;border-radius:12px;padding:14px;margin-top:14px;font-weight:600;color:var(--vermelho)}
 @media (max-width:900px){.redes{grid-template-columns:1fr}}
+
+.abas .aba-link{display:flex;align-items:center;gap:8px;text-decoration:none;color:inherit;font-weight:600;padding:10px 14px;border-radius:12px;opacity:.85}
+.abas .aba-link:hover{opacity:1;background:rgba(239,189,46,.12)}

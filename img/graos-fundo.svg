@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="360" height="360" viewBox="0 0 360 360">
+  <!-- grãos espalhados (soja, milho, trigo) para fundo de seção; cor controlada pela opacidade no CSS -->
+  <defs>
+    <g id="soja"><ellipse rx="11" ry="9" fill="#c9a24a"/><path d="M-4 -1 q4 3 8 0" stroke="#8a6a22" stroke-width="1.6" fill="none" stroke-linecap="round"/></g>
+    <g id="milho"><path d="M-8 -9 h16 q3 0 2 4 l-3 13 q-1 3 -7 3 q-6 0 -7 -3 l-3 -13 q-1 -4 2 -4z" fill="#efbd2e"/><path d="M-3 -6 q3 -2 6 0" stroke="#fff3c4" stroke-width="1.5" fill="none" stroke-linecap="round"/></g>
+    <g id="trigo"><path d="M0 -13 q8 8 0 26 q-8 -18 0 -26z" fill="#b8893a"/><path d="M0 -10 v21" stroke="#8a6322" stroke-width="1.1"/></g>
+  </defs>
+  <g opacity="0.12">
+  <use href="#soja" transform="translate(40 52) rotate(-20)"/>
+  <use href="#milho" transform="translate(132 30) rotate(18)"/>
+  <use href="#trigo" transform="translate(228 70) rotate(40)"/>
+  <use href="#soja" transform="translate(318 38) rotate(35)"/>
+  <use href="#milho" transform="translate(86 150) rotate(-32)"/>
+  <use href="#trigo" transform="translate(186 172) rotate(-15)"/>
+  <use href="#soja" transform="translate(288 150) rotate(10)"/>
+  <use href="#trigo" transform="translate(30 250) rotate(70)"/>
+  <use href="#soja" transform="translate(128 268) rotate(-45)"/>
+  <use href="#milho" transform="translate(240 260) rotate(60)"/>
+  <use href="#soja" transform="translate(330 282) rotate(-10)"/>
+  <use href="#milho" transform="translate(60 338) rotate(-8)"/>
+  <use href="#trigo" transform="translate(200 340) rotate(100)"/>
+  </g>
+</svg>
