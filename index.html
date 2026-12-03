@@ -7,9 +7,9 @@
 <meta name="description" content="Rota Agro Corretora, solução em agronegócio: compra e venda de milho, soja, sorgo e trigo no mercado físico e futuro, em Coromandel (MG).">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,700&family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Fraunces:opsz,wght@9..144,500;9..144,700&family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="">
-<link rel="stylesheet" href="estilo.css?v=23">
+<link rel="stylesheet" href="estilo.css?v=33">
 <link rel="icon" href="img/logo.png">
 </head>
 <body>
@@ -49,7 +49,6 @@
 
 <!-- ============ ABERTURA ============ -->
 <section class="abertura" id="inicio">
-  <div class="chuva-graos" aria-hidden="true"><span style="left:43%;animation-duration:16s;animation-delay:-12s"></span><span style="left:85%;animation-duration:14s;animation-delay:-2s"></span><span style="left:70%;animation-duration:15s;animation-delay:-11s"></span><span style="left:76%;animation-duration:14s;animation-delay:-16s"></span><span style="left:29%;animation-duration:14s;animation-delay:-2s"></span><span style="left:57%;animation-duration:20s;animation-delay:-2s"></span><span style="left:32%;animation-duration:15s;animation-delay:-17s"></span><span style="left:56%;animation-duration:14s;animation-delay:-18s"></span><span style="left:17%;animation-duration:17s;animation-delay:-20s"></span><span style="left:82%;animation-duration:23s;animation-delay:-1s"></span><span style="left:75%;animation-duration:23s;animation-delay:-12s"></span><span style="left:8%;animation-duration:17s;animation-delay:-1s"></span><span style="left:73%;animation-duration:16s;animation-delay:-9s"></span><span style="left:55%;animation-duration:16s;animation-delay:-17s"></span><span style="left:17%;animation-duration:23s;animation-delay:-9s"></span><span style="left:73%;animation-duration:24s;animation-delay:-5s"></span></div>
   <svg class="abertura__campo" viewBox="0 0 1440 820" preserveAspectRatio="xMaxYMax slice" aria-hidden="true">
     <defs>
       <linearGradient id="ceu" x1="0" y1="0" x2="0" y2="1">
@@ -109,9 +108,9 @@
     </div>
     <a class="abertura__chip js-zap" href="#negocio"><img src="img/emanuel-rosto.jpg" alt="" width="52" height="52"><span><b>Emanuel de Paula</b>Diretor Comercial · <i>fale no WhatsApp</i></span></a>
     <ul class="abertura__provas">
-      <li><b id="anos-casa">+3 anos</b> fazendo bons negócios</li>
-      <li><b>+6 mil</b> seguidores no Instagram</li>
-      <li><b>Físico e futuro</b> do jeito que você precisa</li>
+      <li><b class="num"><span id="anos-casa">+3</span><small id="anos-un">anos</small></b>fazendo bons negócios</li>
+      <li><b class="num">+6<small>mil</small></b>seguidores no Instagram</li>
+      <li><b class="num">4<small>grãos</small></b>milho, soja, sorgo e trigo</li>
     </ul>
   </div>
 </section>
@@ -176,7 +175,8 @@
     <div class="mapa__texto revelar">
       <p class="rotulo">Onde atuamos</p>
       <h2>Do Alto Paranaíba para o mercado.</h2>
-      <p>Base em Coromandel e negócios com produtores e compradores de toda a região. Arraste, aproxime e toque numa cidade para ver o preço do dia naquela praça.</p>
+      <p>Base em Coromandel e negócios com produtores e compradores de toda a região. Arraste, aproxime e toque numa cidade para ver o mercado de lá: preço físico, futuro, dólar e o perfil do setor.</p>
+      <p class="mapa__contagem" id="mapa-contagem"></p>
       <ul class="mapa__lista" id="mapa-lista"></ul>
     </div>
     <div class="mapa__caixa revelar"><div id="mapa-leaflet" role="region" aria-label="Mapa da região de atuação"></div><button class="mapa__ativar" id="mapa-ativar" type="button">Toque para mexer no mapa</button></div>
@@ -296,6 +296,27 @@
   </div>
 </section>
 
+<!-- ============ CREDIBILIDADE ============ -->
+<section class="secao secao--confianca" id="confianca">
+  <div class="secao__cabeca revelar">
+    <p class="rotulo">Quem confia na Rota</p>
+    <h2>Presente no campo e na comunidade de Coromandel.</h2>
+  </div>
+  <div class="confianca revelar">
+    <div class="confianca__nums">
+      <div><b id="conf-anos">+3</b><span>anos fazendo bons negócios</span></div>
+      <div><b>+6 mil</b><span>seguidores acompanhando o mercado no Instagram</span></div>
+      <div><b>4</b><span>grãos negociados: milho, soja, sorgo e trigo</span></div>
+      <div><b>12</b><span>cidades atendidas na região</span></div>
+    </div>
+    <ul class="confianca__selos">
+      <li><i aria-hidden="true">★</i><div><b>Parceira do Super Natal Encantado 2026</b><span>Ao lado da Rádio Super 95 FM, iluminando o Natal de Coromandel.</span></div></li>
+      <li><i aria-hidden="true">♥</i><div><b>Patrocinadora do Rotary Club de Coromandel</b><span>No Festival de Chopp e Cerveja Artesanal, em prol da Santa Casa de Coromandel.</span></div></li>
+      <li><i aria-hidden="true">✓</i><div><b>Negociação assistida, do começo ao fim</b><span>Preço, contrato, carga e pagamento acompanhados pela equipe da Rota.</span></div></li>
+    </ul>
+  </div>
+</section>
+
 <!-- ============ POR QUE ============ -->
 <section class="secao secao--creme" id="porque">
   <div class="porque">
@@ -382,9 +403,29 @@
 </a>
 
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
-<script src="dados.js?v=7"></script>
+<script src="dados.js?v=8"></script>
 
-<script src="site.js?v=9"></script>
-<script src="mercado.js?v=5"></script>
+<script src="site.js?v=12"></script>
+<script src="mercado.js?v=9"></script>
+<div class="peles" id="peles" hidden>
+  <span>Fundo do site</span>
+  <button type="button" data-pele="creme" style="--c:#f4efe4">Creme</button>
+  <button type="button" data-pele="branco" style="--c:#ffffff">Branco</button>
+  <button type="button" data-pele="dourado" style="--c:#fbf1d6">Dourado claro</button>
+  <button type="button" data-pele="palha" style="--c:#efe5cb">Palha</button>
+</div>
+<script>
+(function () {
+  var h = document.documentElement, salvo = localStorage.getItem("rota_pele");
+  if (salvo) h.dataset.pele = salvo;
+  var caixa = document.getElementById("peles");
+  if (/peles/.test(location.search) || /localhost|127\.0\.0\.1/.test(location.hostname)) caixa.hidden = false;
+  caixa.querySelectorAll("button").forEach(function (b) {
+    if ((h.dataset.pele || "creme") === b.dataset.pele) b.classList.add("ativa");
+    b.onclick = function () { h.dataset.pele = b.dataset.pele; localStorage.setItem("rota_pele", b.dataset.pele);
+      caixa.querySelectorAll("button").forEach(function (x) { x.classList.toggle("ativa", x === b); }); };
+  });
+})();
+</script>
 </body>
 </html>

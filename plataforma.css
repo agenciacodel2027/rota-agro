@@ -203,3 +203,7 @@ button{font:inherit;cursor:pointer}
 .popup-of b{display:block;font-size:15px;margin-bottom:4px}
 .popup-of ul{list-style:none;display:grid;gap:3px;margin:6px 0}
 @media (max-width:560px){.mesa-mapa{height:240px}}
+.pino-of{position:relative;width:34px;height:44px;background:none;border:0;box-shadow:none;padding:0;min-width:0;display:block}
+.pino-of img{width:34px;height:44px;filter:drop-shadow(0 4px 6px rgba(0,0,0,.45))}
+.pino-of b{position:absolute;top:-6px;right:-8px;min-width:20px;height:20px;border-radius:99px;background:var(--ouro);color:var(--verde-3);font-size:12px;display:grid;place-items:center;padding:0 5px;border:2px solid var(--verde-3)}
+.pino-of--ativo img{filter:drop-shadow(0 0 6px rgba(239,189,46,.9))}

@@ -175,8 +175,23 @@ create policy propostas_ver on public.propostas for select using (public.eh_equi
 create policy propostas_criar on public.propostas for insert with check (public.eh_liberado());
 create policy propostas_mudar on public.propostas for update using (public.eh_equipe() or autor = auth.uid());
 
--- o cliente vê a oferta, mas o campo "autor" de quem não é ele vem escondido
--- (a tela nunca mostra; para esconder também no banco, use a visão abaixo se quiser)
+-- ---------------- mapa do site: só números por cidade, nenhum nome ----------------
+-- cada cliente liberado e cada negócio fechado aparecem sozinhos no mapa do site
+create or replace function public.mapa_publico()
+returns table (cidade text, clientes bigint, negocios bigint, sacas numeric)
+language sql stable security definer set search_path = public as $$
+  with c as (
+    select initcap(trim(cidade)) as cidade, count(*) as clientes
+    from public.perfis where aprovado and not equipe and trim(coalesce(cidade,'')) <> '' group by 1
+  ), n as (
+    select initcap(trim(cidade)) as cidade, count(*) as negocios, sum(sacas) as sacas
+    from public.ofertas where situacao = 'fechada' and trim(coalesce(cidade,'')) <> '' group by 1
+  )
+  select coalesce(c.cidade, n.cidade), coalesce(c.clientes, 0), coalesce(n.negocios, 0), coalesce(n.sacas, 0)
+  from c full join n on n.cidade = c.cidade
+$$;
+revoke all on function public.mapa_publico() from public;
+grant execute on function public.mapa_publico() to anon, authenticated;
 
 -- =====================================================================
 --  DEPOIS DE RODAR: cadastre-se na plataforma com o e-mail do Emanuel,

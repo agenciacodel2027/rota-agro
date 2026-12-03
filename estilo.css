@@ -535,3 +535,98 @@ h1,h2,h3{text-wrap:balance}
 .abertura .chuva-graos{z-index:1}
 @media (min-width:961px) and (max-width:1480px){.topo__in{gap:20px}.menu{gap:15px}.menu a{font-size:14.5px}.topo .botao{padding:11px 16px;font-size:14.5px}}
 @media (max-width:620px){.menu{inset:108px 0 auto 0}}
+.chuva-graos{display:none}
+.tabela__preco--ref{display:grid;justify-items:end;line-height:1.15}
+.tabela__preco--ref small{font-family:var(--sans);font-size:12.5px;font-weight:600;color:var(--cinza)}
+.pino-espiga{width:28px;height:36px;filter:drop-shadow(0 4px 6px rgba(0,0,0,.45));transition:transform .2s}
+.pino-espiga--sede{width:40px;height:52px}
+.leaflet-marker-icon:hover .pino-espiga{transform:translateY(-3px) scale(1.08)}
+.rota-linha{animation:rota-anda 1.6s linear infinite}
+@keyframes rota-anda{to{stroke-dashoffset:-19}}
+@media (prefers-reduced-motion:reduce){.rota-linha{animation:none}}
+
+/* ---------- números grandes com fonte de impacto ---------- */
+:root{--impacto:"Anton","Impact","Arial Narrow Bold",sans-serif}
+.abertura__provas{gap:18px 44px}
+.abertura__provas li{font-size:14.5px;max-width:170px}
+.abertura__provas b.num{display:flex;align-items:baseline;gap:6px;font-family:var(--impacto);font-weight:400;font-size:clamp(46px,5.2vw,64px);line-height:1;color:var(--ouro);letter-spacing:.01em;margin-bottom:6px}
+.abertura__provas b.num small{font-family:var(--impacto);font-size:.42em;color:var(--creme);text-transform:uppercase;letter-spacing:.06em}
+.passo__num{font-family:var(--impacto);font-weight:400;font-size:64px}
+.mercado__dolar b{font-family:var(--impacto);font-weight:400;font-size:60px;letter-spacing:.01em}
+.mapa__contagem{display:flex;gap:30px;margin:6px 0 22px}
+.mapa__contagem:empty{display:none}
+.mapa__contagem span{font-size:14px;color:rgba(244,239,228,.75);line-height:1.3;max-width:130px}
+.mapa__contagem b{display:block;font-family:var(--impacto);font-weight:400;font-size:54px;line-height:1;color:var(--ouro);margin-bottom:4px}
+
+/* ---------- nome na foto: menor, sem cobrir o texto ---------- */
+.abertura .abertura__dono--lavoura figcaption{padding:7px 12px!important;border-radius:10px}
+.abertura .abertura__dono--lavoura figcaption b{font-size:15px!important}
+.abertura .abertura__dono--lavoura figcaption span{font-size:10px!important;letter-spacing:.1em}
+@media (min-width:961px){.abertura .abertura__dono--lavoura figcaption{left:auto!important;right:6%!important;bottom:12%!important}}
+
+/* ---------- mapa: espiga nova e popup completo ---------- */
+.pino-espiga--nova{animation:pino-cai .7s cubic-bezier(.2,.8,.2,1) both}
+@keyframes pino-cai{from{transform:translateY(-24px);opacity:0}to{transform:none;opacity:1}}
+.popup-rota .leaflet-popup-content{margin:16px 18px;font-size:13.5px;line-height:1.4}
+.popup-rota__cab{display:flex;align-items:center;gap:8px;margin-bottom:4px}
+.popup-rota__cab strong{margin:0;font-size:20px}
+.popup-rota__cab em{font-style:normal;font-size:10.5px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;background:rgba(239,189,46,.16);color:var(--ouro);padding:3px 8px;border-radius:99px}
+.popup-rota__setor{margin:0 0 10px;color:rgba(244,239,228,.78)}
+.popup-rota__nums{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-bottom:12px}
+.popup-rota__nums div{background:rgba(244,239,228,.06);border-radius:10px;padding:8px 6px;text-align:center}
+.popup-rota__nums b{display:block;font-family:var(--impacto);font-weight:400;font-size:30px;line-height:1;color:var(--ouro)}
+.popup-rota__nums span{font-size:10.5px;line-height:1.2;color:rgba(244,239,228,.7);display:block;margin-top:3px}
+.popup-rota__tit{margin:0 0 2px;font-size:10.5px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:var(--ouro)}
+.popup-rota__tab td b{display:block;font-size:14px}
+.popup-rota__tab td small{display:block;font-size:10.5px;color:rgba(244,239,228,.55)}
+.popup-rota__acoes{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.popup-rota__bt--vazado{background:transparent!important;border:1.5px solid var(--ouro);color:var(--ouro)!important}
+.leaflet-tooltip.rotulo-mapa{font-size:12px;padding:4px 9px}
+@media (max-width:620px){.abertura__provas{gap:14px 26px}.abertura__provas li{max-width:none;flex:1 1 90px}.mapa__contagem b{font-size:44px}}
+
+/* ---------- credibilidade ---------- */
+.confianca{max-width:var(--larg);margin:0 auto;display:grid;gap:28px}
+.confianca__nums{display:grid;grid-template-columns:repeat(4,1fr);gap:16px}
+.confianca__nums div{background:#fffdf8;border:1px solid var(--linha);border-radius:var(--raio);padding:26px 22px;border-top:4px solid var(--ouro)}
+.confianca__nums b{display:block;font-family:var(--impacto);font-weight:400;font-size:clamp(48px,5vw,68px);line-height:1;color:var(--verde-2);margin-bottom:8px}
+.confianca__nums span{font-size:15px;color:var(--cinza);line-height:1.35;display:block}
+.confianca__selos{list-style:none;display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+.confianca__selos li{display:flex;gap:14px;align-items:flex-start;background:var(--verde-3);color:var(--creme);border-radius:var(--raio);padding:22px}
+.confianca__selos i{flex:none;width:42px;height:42px;border-radius:50%;display:grid;place-items:center;background:rgba(239,189,46,.16);color:var(--ouro);font-style:normal;font-size:19px}
+.confianca__selos b{display:block;font-family:var(--serif);font-size:18px;line-height:1.25;margin-bottom:4px}
+.confianca__selos span{font-size:14.5px;color:rgba(244,239,228,.72);line-height:1.4;display:block}
+@media (max-width:960px){.confianca__nums{grid-template-columns:repeat(2,1fr)}.confianca__selos{grid-template-columns:1fr}}
+
+/* ---------- peles (cor de fundo) ---------- */
+html[data-pele=branco]{--fundo:#ffffff;--fundo-2:#f5f5f1;--cartao:#ffffff;--linha:#e5e3dc}
+html[data-pele=dourado]{--fundo:#fcf5e1;--fundo-2:#f6e7bf;--cartao:#fffcf3;--linha:#ecdcae}
+html[data-pele=palha]{--fundo:#f1e8d0;--fundo-2:#e6d9b6;--cartao:#fbf7ec;--linha:#d9cba3}
+html[data-pele] body{background:var(--fundo)}
+html[data-pele] .secao:not(.secao--escura):not(.secao--verde){background-color:var(--fundo)}
+html[data-pele] .secao--creme{background-color:var(--fundo-2)!important}
+html[data-pele] .cartao,html[data-pele] .tabela,html[data-pele] .item,html[data-pele] .pessoa,html[data-pele] .graos__cartao,html[data-pele] .confianca__nums div,html[data-pele] .praca:not(.ativa),html[data-pele] .graos__aba:not(.ativa){background-color:var(--cartao)}
+/* fundo mais limpo: grãos bem discretos nas seções claras */
+html[data-pele] .secao:not(.secao--escura):not(.secao--verde){background-image:none}
+.peles{position:fixed;left:16px;bottom:16px;z-index:900;display:flex;align-items:center;gap:6px;flex-wrap:wrap;background:rgba(12,20,14,.92);backdrop-filter:blur(8px);padding:8px 10px;border-radius:14px;box-shadow:0 12px 30px -10px rgba(0,0,0,.5);max-width:calc(100vw - 90px)}
+.peles span{font-size:12px;font-weight:700;color:var(--ouro);margin-right:4px}
+.peles button{font:inherit;font-size:12.5px;font-weight:700;border:2px solid transparent;border-radius:99px;padding:5px 11px 5px 26px;cursor:pointer;background:var(--c) ;color:var(--tinta);position:relative}
+.peles button::before{content:"";position:absolute;left:7px;top:50%;width:12px;height:12px;margin-top:-6px;border-radius:50%;background:var(--c);border:1px solid rgba(0,0,0,.25)}
+.peles button.ativa{border-color:var(--ouro)}
+#mapa-leaflet{height:600px}
+@media (max-width:960px){#mapa-leaflet{height:520px}}
+.popup-rota .leaflet-popup-content{max-height:460px;overflow-y:auto;scrollbar-width:thin}
+@media (max-width:620px){.popup-rota .leaflet-popup-content{max-height:380px;margin:12px 14px}.popup-rota__nums b{font-size:26px}}
+.popup-rota .leaflet-popup-content{width:272px!important;overflow-x:hidden;box-sizing:border-box}
+.popup-rota__tab{table-layout:fixed}
+.popup-rota__tab td:first-child{width:52%;padding-right:8px}
+.popup-rota__tab td:last-child{white-space:nowrap}
+@media (max-width:620px){.popup-rota .leaflet-popup-content{width:240px!important}}
+.popup-rota .leaflet-popup-content{max-height:none;overflow:visible;padding-right:2px}
+.popup-rota__tab td{padding:3px 0}
+@media (max-width:620px){
+  .peles{left:10px;bottom:10px;padding:6px;gap:4px;flex-wrap:nowrap;max-width:calc(100vw - 84px)}
+  .peles span{display:none}
+  .peles button{font-size:0;width:30px;height:30px;padding:0;border-radius:50%;background:var(--c)}
+  .peles button::before{display:none}
+  .abertura .selo{font-size:11.5px}
+}

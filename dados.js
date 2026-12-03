@@ -1,4 +1,4 @@
-﻿// =====================================================================
+// =====================================================================
 //  ROTA AGRO CORRETORA — dados fixos do site (vindos do Instagram @rotaagrocorretora)
 //  Cotações e lotes do dia NÃO ficam aqui: a equipe muda pelo painel (admin.html),
 //  que grava o arquivo publicado.js. Campo sem dado = "PENDENTE".
@@ -24,18 +24,18 @@ window.ROTA = {
 
   // Mapa "Onde atuamos" (confirmar a lista com a Rota). sede: true = marcador principal.
   atuacao: [
-    { cidade: "Coromandel", lat: -18.4733, lng: -47.2003, sede: true },
-    { cidade: "Patos de Minas", lat: -18.5789, lng: -46.5181 },
-    { cidade: "Patrocínio", lat: -18.9437, lng: -46.9934 },
-    { cidade: "Guarda-Mor", lat: -17.7731, lng: -47.0997 },
-    { cidade: "Vazante", lat: -17.9869, lng: -46.9089 },
-    { cidade: "Lagamar", lat: -18.1756, lng: -46.8086 },
-    { cidade: "Monte Carmelo", lat: -18.7247, lng: -47.4986 },
-    { cidade: "Abadia dos Dourados", lat: -18.4836, lng: -47.4031 },
-    { cidade: "Paracatu", lat: -17.2252, lng: -46.8711 },
-    { cidade: "Presidente Olegário", lat: -18.4178, lng: -46.4181 },
-    { cidade: "Catalão (GO)", lat: -18.1660, lng: -47.9440 },
-    { cidade: "Araguari", lat: -18.6456, lng: -48.1934 }
+    { cidade: "Coromandel", setor: "Soja, milho e café. Sede da Rota, no coração do Alto Paranaíba.", lat: -18.4733, lng: -47.2003, sede: true },
+    { cidade: "Patos de Minas", setor: "Milho, soja e feijão. Polo de armazéns e cidade da Fenamilho.", lat: -18.5789, lng: -46.5181 },
+    { cidade: "Patrocínio", setor: "Café do Cerrado Mineiro, soja e milho.", lat: -18.9437, lng: -46.9934 },
+    { cidade: "Guarda-Mor", setor: "Soja, milho e feijão irrigado.", lat: -17.7731, lng: -47.0997 },
+    { cidade: "Vazante", setor: "Soja, milho e pecuária.", lat: -17.9869, lng: -46.9089 },
+    { cidade: "Lagamar", setor: "Soja, milho e pecuária.", lat: -18.1756, lng: -46.8086 },
+    { cidade: "Monte Carmelo", setor: "Café, soja e milho.", lat: -18.7247, lng: -47.4986 },
+    { cidade: "Abadia dos Dourados", setor: "Soja, milho e pecuária.", lat: -18.4836, lng: -47.4031 },
+    { cidade: "Paracatu", setor: "Soja, milho e feijão irrigado em pivôs.", lat: -17.2252, lng: -46.8711 },
+    { cidade: "Presidente Olegário", setor: "Soja, milho e feijão.", lat: -18.4178, lng: -46.4181 },
+    { cidade: "Catalão (GO)", setor: "Soja e milho, com indústria de máquinas agrícolas.", lat: -18.1660, lng: -47.9440 },
+    { cidade: "Araguari", setor: "Café, soja e milho.", lat: -18.6456, lng: -48.1934 }
   ],
 
   // Crédito no rodapé do site

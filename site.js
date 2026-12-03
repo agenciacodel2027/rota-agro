@@ -12,6 +12,15 @@
   s.onload = s.onerror = function () { desenhar(window.ROTA_PUB || {}); };
   document.head.appendChild(s);
 
+  // Sem cotação da Rota lançada no painel: mostra a referência de mercado mais próxima (robô de preços)
+  function referenciaRegional(produto) {
+    var m = window.ROTA_MERCADO; if (!m) return null;
+    var f = m.fisico || {}, lista = produto === "Soja" ? f.soja_pracas : produto === "Milho" ? f.milho_pracas : null;
+    var perto = (lista || []).filter(function (x) { return /Rio Verde|Jataí/.test(x.praca); })[0];
+    var ind = (f.indicadores || []).filter(function (x) { return x.produto === produto; })[0];
+    var r = perto ? { v: perto.valor, rot: "ref. " + perto.praca } : ind ? { v: ind.valor, rot: "ref. CEPEA " + ind.praca.replace("Porto de ", "") } : null;
+    return r && { valor: "R$ " + Number(r.v).toLocaleString("pt-BR", { minimumFractionDigits: 2, maximumFractionDigits: 2 }), rot: r.rot };
+  }
   function desenhar(P) {
     var cotacoes = P.cotacoes && P.cotacoes.length ? P.cotacoes : R.cotacoes || [];
     var data = P.cotacoesAtualizadasEm || R.cotacoesAtualizadasEm;
@@ -30,8 +39,10 @@
       cotacoes.filter(function (c) { return !praca || c.praca === praca; }).forEach(function (c) {
         var d = document.createElement("div");
         d.className = "tabela__linha"; d.setAttribute("role", "row");
+        var ref = tem(c.valor) ? null : referenciaRegional(c.produto);
         var preco = tem(c.valor)
           ? '<span class="tabela__preco" role="cell">' + esc(c.valor) + "</span>"
+          : ref ? '<span class="tabela__preco tabela__preco--ref" role="cell">' + ref.valor + "<small>" + esc(ref.rot) + "</small></span>"
           : '<span class="tabela__preco--consulta" role="cell">sob consulta</span>';
         d.innerHTML = '<span class="tabela__produto" role="cell">' + esc(c.produto) + "<small>" + esc(c.unidade || "") + "</small></span>" +
           '<span class="tabela__praca" role="cell">' + esc(c.praca || "") + "</span>" + preco;
@@ -40,7 +51,12 @@
     }
     window.mostrarPraca = mostrarPraca;
     mostrarPraca(pracas[0]);
-    document.getElementById("cot-data").textContent = tem(data) ? data : "sob consulta";
+    function rotuloData() {
+      var m = window.ROTA_MERCADO, ind = m && ((m.fisico || {}).indicadores || [])[0];
+      document.getElementById("cot-data").textContent = tem(data) ? data : ind ? "referência de mercado de " + ind.data : "sob consulta";
+    }
+    rotuloData();
+    window.addEventListener("rota:mercado", function () { var at = chips.querySelector(".praca.ativa"); mostrarPraca(at ? at.dataset.p : pracas[0]); rotuloData(); });
     window.dispatchEvent(new CustomEvent("rota:cotacoes", { detail: cotacoes }));
 
     // oportunidades
@@ -82,7 +98,7 @@
   // anos de casa
   if (R.fundacao) {
     var anos = Math.floor((Date.now() - new Date(R.fundacao + "T12:00:00")) / 31557600000);
-    if (anos >= 1) document.getElementById("anos-casa").textContent = "+" + anos + (anos === 1 ? " ano" : " anos");
+    if (anos >= 1) { document.getElementById("anos-casa").textContent = "+" + anos; var un = document.getElementById("anos-un"); if (un) un.textContent = anos === 1 ? "ano" : "anos"; var ca = document.getElementById("conf-anos"); if (ca) ca.textContent = "+" + anos; }
   }
 
   // equipe

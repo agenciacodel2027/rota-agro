@@ -132,12 +132,76 @@
     box.appendChild(s);
   }
 
+  // rota curva da cidade até a sede (como estrada), com o traço andando para Coromandel
+  function desenharRota(c) {
+    var M = window.ROTA_MAPA || {}, mapa = M.mapa || mapaAtual, sede = M.sede || sedeAtual;
+    var pts = [], dx = sede.lng - c.lng, dy = sede.lat - c.lat, k = 0.18;
+    var mx = (c.lng + sede.lng) / 2 - dy * k, my = (c.lat + sede.lat) / 2 + dx * k;
+    for (var t = 0; t <= 1.0001; t += 0.05) {
+      var u = 1 - t;
+      pts.push([u * u * c.lat + 2 * u * t * my + t * t * sede.lat, u * u * c.lng + 2 * u * t * mx + t * t * sede.lng]);
+    }
+    L.polyline(pts, { color: "#0c140e", weight: 6, opacity: .35, lineCap: "round", interactive: false }).addTo(mapa);
+    L.polyline(pts, { color: "#efbd2e", weight: 3, opacity: .95, dashArray: "10 9", lineCap: "round", className: "rota-linha", interactive: false }).addTo(mapa);
+  }
+  var mapaAtual = null, sedeAtual = null;
+
+  // clientes e negócios fechados por cidade (da Plataforma Rota) entram no mapa sozinhos
+  var semAcento = function (t) { return String(t || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/ \(.*\)$/, "").trim().toLowerCase(); };
+  function lerNumeros() {
+    var N = window.ROTA_NUVEM || {};
+    if (N.url && N.chave) {
+      return fetch(N.url.replace(/\/$/, "") + "/rest/v1/rpc/mapa_publico", { method: "POST", headers: { apikey: N.chave, Authorization: "Bearer " + N.chave, "Content-Type": "application/json" }, body: "{}" })
+        .then(function (r) { return r.ok ? r.json() : []; }).catch(function () { return []; });
+    }
+    // modo demonstração: usa os dados de exemplo da plataforma neste aparelho
+    try {
+      var db = JSON.parse(localStorage.getItem("rota_plataforma_demo") || "null"); if (!db) return Promise.resolve([]);
+      var t = {};
+      db.perfis.filter(function (p) { return p.aprovado && !p.equipe && p.cidade; }).forEach(function (p) { var k = p.cidade; (t[k] = t[k] || { cidade: k, clientes: 0, negocios: 0, sacas: 0 }).clientes++; });
+      db.ofertas.filter(function (o) { return o.situacao === "fechada" && o.cidade; }).forEach(function (o) { var k = o.cidade; (t[k] = t[k] || { cidade: k, clientes: 0, negocios: 0, sacas: 0 }).negocios++; t[k].sacas += Number(o.sacas) || 0; });
+      return Promise.resolve(Object.keys(t).map(function (k) { return t[k]; }));
+    } catch (e) { return Promise.resolve([]); }
+  }
+  function acharCoordenada(cidade) {
+    var chave = "rota_geo_" + semAcento(cidade), salvo = localStorage.getItem(chave);
+    if (salvo) return Promise.resolve(JSON.parse(salvo));
+    return fetch("https://nominatim.openstreetmap.org/search?format=json&limit=1&countrycodes=br&q=" + encodeURIComponent(cidade + ", Minas Gerais"))
+      .then(function (r) { return r.json(); })
+      .then(function (j) { var g = j && j[0] ? { lat: +j[0].lat, lng: +j[0].lon } : null; if (g) localStorage.setItem(chave, JSON.stringify(g)); return g; })
+      .catch(function () { return null; });
+  }
+  window.ROTA_NUMEROS = {};
+  function numerosNoMapa() {
+    var M = window.ROTA_MAPA; if (!M) return;
+    lerNumeros().then(function (linhas) {
+      var tot = { clientes: 0, negocios: 0 };
+      (linhas || []).forEach(function (n) {
+        tot.clientes += +n.clientes || 0; tot.negocios += +n.negocios || 0;
+        window.ROTA_NUMEROS[semAcento(n.cidade)] = n;
+        var ja = Object.keys(M.marcadores).filter(function (k) { return semAcento(k) === semAcento(n.cidade); })[0];
+        if (ja) return;
+        acharCoordenada(n.cidade).then(function (g) {
+          if (!g || Math.abs(g.lat - M.sede.lat) > 6 || Math.abs(g.lng - M.sede.lng) > 6) return;
+          var c = { cidade: n.cidade, lat: g.lat, lng: g.lng, nova: true };
+          var m = L.marker([g.lat, g.lng], { icon: L.divIcon({ className: "", html: '<img class="pino-espiga pino-espiga--nova" src="img/pino-espiga.svg" alt="">', iconSize: [28, 36], iconAnchor: [14, 35] }) }).addTo(M.mapa);
+          m.bindTooltip(c.cidade, { className: "rotulo-mapa", direction: "top", offset: [0, -30] });
+          m.bindPopup(function () { return popupCidade(c); }, { className: "popup-rota", maxWidth: 300, minWidth: 250, autoPanPaddingTopLeft: [20, 20], autoPanPaddingBottomRight: [20, 20] });
+          M.marcadores[c.cidade] = m; desenharRota(c);
+          var li = document.createElement("li"); li.textContent = c.cidade; li.onclick = function () { M.mapa.flyTo([c.lat, c.lng], 9, { duration: .8 }); setTimeout(function () { m.openPopup(); }, 850); }; M.lista.appendChild(li);
+        });
+      });
+      var cont = document.getElementById("mapa-contagem");
+      if (cont && (tot.clientes || tot.negocios)) cont.innerHTML = "<span><b>" + tot.clientes + "</b>clientes na plataforma</span><span><b>" + tot.negocios + "</b>negócios fechados</span>";
+    });
+  }
+
   // ---------- mapa de atuação ----------
   var mapaFeito = false;
   function carregarMapa() {
     if (mapaFeito || !window.L || !R.atuacao) return; mapaFeito = true;
-    var sede = R.atuacao.filter(function (c) { return c.sede; })[0] || R.atuacao[0];
-    var mapa = L.map("mapa-leaflet", { scrollWheelZoom: true, dragging: true, touchZoom: true, doubleClickZoom: true, tap: false, zoomControl: true, attributionControl: true, wheelPxPerZoomLevel: 90 })
+    var sede = sedeAtual = R.atuacao.filter(function (c) { return c.sede; })[0] || R.atuacao[0];
+    var mapa = mapaAtual = L.map("mapa-leaflet", { scrollWheelZoom: true, dragging: true, touchZoom: true, doubleClickZoom: true, tap: false, zoomControl: true, attributionControl: true, wheelPxPerZoomLevel: 90 })
       .setView([sede.lat, sede.lng], 7);
     L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
       maxZoom: 13, attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'
@@ -146,11 +210,11 @@
     var lista = document.getElementById("mapa-lista");
     var marcadores = {};
     R.atuacao.forEach(function (c) {
-      var m = L.marker([c.lat, c.lng], { icon: L.divIcon({ className: "", html: '<div class="pino' + (c.sede ? " pino--sede" : "") + '"></div>', iconSize: c.sede ? [26, 26] : [16, 16], iconAnchor: c.sede ? [13, 13] : [8, 8] }) }).addTo(mapa);
-      m.bindTooltip(c.sede ? c.cidade + " · sede da Rota" : c.cidade, { className: "rotulo-mapa", direction: "top", offset: [0, -10], permanent: !!c.sede });
-      m.bindPopup(function () { return popupCidade(c); }, { className: "popup-rota", maxWidth: 260 });
+      var m = L.marker([c.lat, c.lng], { icon: L.divIcon({ className: "", html: '<img class="pino-espiga' + (c.sede ? " pino-espiga--sede" : "") + '" src="img/pino-espiga.svg" alt="">', iconSize: c.sede ? [40, 52] : [28, 36], iconAnchor: c.sede ? [20, 51] : [14, 35] }) }).addTo(mapa);
+      m.bindTooltip(c.sede ? c.cidade + " · sede" : c.cidade, { className: "rotulo-mapa", direction: "top", offset: [0, c.sede ? -46 : -30] });
+      m.bindPopup(function () { return popupCidade(c); }, { className: "popup-rota", maxWidth: 300, minWidth: 250, autoPanPaddingTopLeft: [20, 20], autoPanPaddingBottomRight: [20, 20] });
       m.on("click", function () { if (window.mostrarPraca) window.mostrarPraca(c.cidade); });
-      if (!c.sede) L.polyline([[sede.lat, sede.lng], [c.lat, c.lng]], { color: "#efbd2e", weight: 1.5, opacity: .7, dashArray: "4 6" }).addTo(mapa);
+      if (!c.sede) desenharRota(c);
       limites.push([c.lat, c.lng]);
       marcadores[c.cidade] = m;
       var li = document.createElement("li"); li.textContent = c.cidade; if (c.sede) li.className = "sede";
@@ -160,6 +224,8 @@
       };
       lista.appendChild(li);
     });
+    window.ROTA_MAPA = { mapa: mapa, sede: sede, marcadores: marcadores, lista: lista, rota: desenharRota };
+    numerosNoMapa();
     L.circle([sede.lat, sede.lng], { radius: 150000, color: "#2f7a34", weight: 1, fillColor: "#2f7a34", fillOpacity: .08 }).addTo(mapa);
     mapa.fitBounds(limites, { padding: [30, 30] });
     var bt = document.getElementById("mapa-ativar"); if (bt) bt.hidden = true;
@@ -169,10 +235,36 @@
     var nome = c.cidade.replace(/ \(.*\)$/, "");
     var cot = (window.ROTA_COTACOES || []).filter(function (x) { return x.praca === nome; });
     var zap = String(R.whatsapp || "").replace(/\D/g, "");
-    var linhas = cot.length ? cot.map(function (x) { return "<tr><td>" + esc(x.produto) + "</td><td><b>" + (tem(x.valor) ? esc(x.valor) : "sob consulta") + "</b></td></tr>"; }).join("")
-      : '<tr><td colspan="2">Cotação sob consulta nesta praça.</td></tr>';
-    return "<strong>" + esc(c.cidade) + (c.sede ? " · sede da Rota" : "") + '</strong><table class="popup-rota__tab">' + linhas + "</table>" +
-      (zap ? '<a class="popup-rota__bt" target="_blank" rel="noopener" href="https://wa.me/55' + zap + "?text=" + encodeURIComponent("Olá! Quero negociar grãos em " + c.cidade + ".") + '">Negociar em ' + esc(nome) + "</a>" : "");
+    var M = window.ROTA_MERCADO || {}, F = M.fisico || {}, U = M.futuro || {};
+    var reais = function (v) { return "R$ " + Number(v).toLocaleString("pt-BR", { minimumFractionDigits: 2, maximumFractionDigits: 2 }); };
+    function ref(produto) {
+      var l = produto === "Soja" ? F.soja_pracas : produto === "Milho" ? F.milho_pracas : null;
+      var p = (l || []).filter(function (x) { return /Rio Verde|Jataí/.test(x.praca); })[0];
+      return p ? { v: reais(p.valor), o: "ref. " + p.praca } : null;
+    }
+    // preço físico: o da Rota nesta praça; sem ele, a referência regional
+    var fis = ["Soja", "Milho", "Sorgo", "Trigo"].map(function (pr) {
+      var r = cot.filter(function (x) { return x.produto === pr && tem(x.valor); })[0];
+      if (r) return "<tr><td>" + pr + "</td><td><b>" + esc(r.valor) + '</b><small>preço Rota</small></td></tr>';
+      var f = ref(pr); return f ? "<tr><td>" + pr + "</td><td><b>" + f.v + "</b><small>" + esc(f.o) + "</small></td></tr>" : "";
+    }).join("") || '<tr><td colspan="2">Cotação sob consulta nesta praça.</td></tr>';
+    // futuro e câmbio
+    var fut = "";
+    var b3 = (U.milho_b3 || [])[0]; if (b3) fut += "<tr><td>Milho B3 · " + esc(String(b3.contrato).replace("/20", "/")) + "</td><td><b>" + reais(b3.valor) + "</b></td></tr>";
+    var sc = (U.soja_chicago || [])[0]; if (sc) fut += "<tr><td>Soja Chicago · " + esc(sc.contrato) + "</td><td><b>US$ " + Number(sc.valor).toLocaleString("pt-BR", { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + "</b><small>por bushel</small></td></tr>";
+    if (M.dolar && M.dolar.valor) fut += "<tr><td>Dólar</td><td><b>" + reais(M.dolar.valor) + "</b></td></tr>";
+    // números da plataforma nesta cidade
+    var nn = (window.ROTA_NUMEROS || {})[semAcento(c.cidade)] || {};
+    var abertas = 0;
+    try { var db = JSON.parse(localStorage.getItem("rota_plataforma_demo") || "null"); if (db) abertas = db.ofertas.filter(function (o) { return o.situacao === "aberta" && semAcento(o.cidade) === semAcento(c.cidade); }).length; } catch (e) {}
+    var num = function (v, r) { return '<div><b>' + (+v || 0) + "</b><span>" + r + "</span></div>"; };
+    return '<div class="popup-rota__cab"><strong>' + esc(c.cidade) + "</strong>" + (c.sede ? '<em>sede</em>' : "") + "</div>" +
+      (c.setor ? '<p class="popup-rota__setor">' + esc(c.setor) + "</p>" : "") +
+      '<div class="popup-rota__nums">' + num(nn.clientes, "clientes") + num(nn.negocios, "negócios fechados") + num(abertas, "ofertas abertas") + "</div>" +
+      '<p class="popup-rota__tit">Mercado físico</p><table class="popup-rota__tab">' + fis + "</table>" +
+      (fut ? '<p class="popup-rota__tit">Futuro e câmbio</p><table class="popup-rota__tab">' + fut + "</table>" : "") +
+      '<div class="popup-rota__acoes"><a class="popup-rota__bt popup-rota__bt--vazado" href="plataforma.html">Ver ofertas</a>' +
+      (zap ? '<a class="popup-rota__bt" target="_blank" rel="noopener" href="https://wa.me/55' + zap + "?text=" + encodeURIComponent("Olá! Quero negociar grãos em " + c.cidade + ".") + '">Negociar aqui</a>' : "") + "</div>";
   }
 
   // carrega o pesado só perto da tela

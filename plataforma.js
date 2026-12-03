@@ -335,7 +335,7 @@
     Object.keys(coords).forEach((cid) => {
       const c = coords[cid], ofs = porCidade[cid] || [];
       const ativo = filtro.cidade && filtro.cidade.replace(/ \(.*\)$/, "") === cid;
-      const ic = L.divIcon({ className: "", html: '<div class="pino-of' + (ativo ? " pino-of--ativo" : "") + '"' + (ofs.length ? "" : ' style="opacity:.45"') + ">" + ofs.length + "</div>", iconSize: [30, 30], iconAnchor: [15, 15] });
+      const ic = L.divIcon({ className: "", html: '<div class="pino-of' + (ativo ? " pino-of--ativo" : "") + '"' + (ofs.length ? "" : ' style="opacity:.5"') + '><img src="img/pino-espiga.svg" alt=""><b>' + ofs.length + "</b></div>", iconSize: [34, 44], iconAnchor: [17, 43] });
       const m = L.marker([c.lat, c.lng], { icon: ic }).addTo(CAMADA);
       const cot = (window.ROTA_COTACOES || (window.ROTA_PUB || {}).cotacoes || []).filter((x) => x.praca === cid && x.valor && String(x.valor).toUpperCase() !== "PENDENTE");
       m.bindPopup('<div class="popup-of"><b>' + esc(c.cidade) + "</b>" + (ofs.length ? ofs.length + " oferta(s) na mesa:<ul>" + ofs.slice(0, 6).map((o) => "<li>" + (o.lado === "venda" ? "Vende " : "Compra ") + esc(o.produto) + " · " + sc(o.sacas) + (o.preco ? " · " + real(o.preco) : "") + "</li>").join("") + "</ul>" : "Nenhuma oferta aberta aqui agora.") +
