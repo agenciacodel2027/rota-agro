@@ -1,23 +1,50 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="360" height="360" viewBox="0 0 360 360">
-  <!-- grãos espalhados (soja, milho, trigo) para fundo de seção; cor controlada pela opacidade no CSS -->
+<svg xmlns="http://www.w3.org/2000/svg" width="420" height="420" viewBox="0 0 420 420">
+  <!-- fundo de seção: espiga de milho, espiga de trigo, vagem de soja e cacho de sorgo; cor pela opacidade -->
   <defs>
-    <g id="soja"><ellipse rx="11" ry="9" fill="#c9a24a"/><path d="M-4 -1 q4 3 8 0" stroke="#8a6a22" stroke-width="1.6" fill="none" stroke-linecap="round"/></g>
-    <g id="milho"><path d="M-8 -9 h16 q3 0 2 4 l-3 13 q-1 3 -7 3 q-6 0 -7 -3 l-3 -13 q-1 -4 2 -4z" fill="#efbd2e"/><path d="M-3 -6 q3 -2 6 0" stroke="#fff3c4" stroke-width="1.5" fill="none" stroke-linecap="round"/></g>
-    <g id="trigo"><path d="M0 -13 q8 8 0 26 q-8 -18 0 -26z" fill="#b8893a"/><path d="M0 -10 v21" stroke="#8a6322" stroke-width="1.1"/></g>
+    <g id="milho">
+      <path d="M-2 30 C-14 22 -18 4 -13 -12 C-9 2 -6 14 0 22Z" fill="#3f9142"/>
+      <path d="M2 30 C14 22 18 4 13 -12 C9 2 6 14 0 22Z" fill="#2f7a34"/>
+      <path d="M0 -30 C7 -30 9 -20 9 -8 C9 6 6 18 0 24 C-6 18 -9 6 -9 -8 C-9 -20 -7 -30 0 -30Z" fill="#efbd2e"/>
+      <g fill="#c99716"><circle cx="-4" cy="-22" r="1.6"/><circle cx="1" cy="-23" r="1.6"/><circle cx="5" cy="-20" r="1.4"/><circle cx="-6" cy="-14" r="1.6"/><circle cx="-1" cy="-15" r="1.6"/><circle cx="4" cy="-14" r="1.6"/><circle cx="-6" cy="-6" r="1.6"/><circle cx="-1" cy="-7" r="1.6"/><circle cx="5" cy="-6" r="1.6"/><circle cx="-5" cy="2" r="1.6"/><circle cx="0" cy="1" r="1.6"/><circle cx="5" cy="2" r="1.5"/><circle cx="-3" cy="10" r="1.5"/><circle cx="2" cy="10" r="1.5"/></g>
+      <path d="M0 24 v10" stroke="#2f7a34" stroke-width="2" stroke-linecap="round"/>
+    </g>
+    <g id="trigo">
+      <path d="M0 36 V-30" stroke="#b8893a" stroke-width="2" stroke-linecap="round"/>
+      <g fill="#d6a649">
+        <path d="M0 -34 c5 4 5 10 0 13 c-5 -3 -5 -9 0 -13z"/>
+        <path d="M-1 -22 c-7 -1 -10 4 -9 9 c6 0 9 -4 9 -9z"/><path d="M1 -22 c7 -1 10 4 9 9 c-6 0 -9 -4 -9 -9z"/>
+        <path d="M-1 -11 c-7 -1 -10 4 -9 9 c6 0 9 -4 9 -9z"/><path d="M1 -11 c7 -1 10 4 9 9 c-6 0 -9 -4 -9 -9z"/>
+        <path d="M-1 0 c-7 -1 -10 4 -9 9 c6 0 9 -4 9 -9z"/><path d="M1 0 c7 -1 10 4 9 9 c-6 0 -9 -4 -9 -9z"/>
+        <path d="M-1 11 c-6 -1 -9 3 -8 8 c5 0 8 -4 8 -8z"/><path d="M1 11 c6 -1 9 3 8 8 c-5 0 -8 -4 -8 -8z"/>
+      </g>
+      <g stroke="#b8893a" stroke-width=".9" fill="none"><path d="M-8 -18 l-6 -8"/><path d="M8 -18 l6 -8"/><path d="M-8 -7 l-6 -8"/><path d="M8 -7 l6 -8"/></g>
+    </g>
+    <g id="soja">
+      <path d="M-6 30 C-16 14 -14 -14 2 -32 C12 -20 12 10 -6 30Z" fill="#8fae4a"/>
+      <g fill="#c9d98a"><ellipse cx="0" cy="-16" rx="4.6" ry="5.4"/><ellipse cx="-2" cy="-2" rx="4.8" ry="5.6"/><ellipse cx="-4" cy="12" rx="4.4" ry="5.2"/></g>
+      <path d="M-6 30 l-3 8" stroke="#6f8f34" stroke-width="2" stroke-linecap="round"/>
+    </g>
+    <g id="sorgo">
+      <path d="M0 38 V-6" stroke="#7d5a2a" stroke-width="2" stroke-linecap="round"/>
+      <g fill="#a8642c">
+        <circle cx="0" cy="-30" r="3.6"/><circle cx="-6" cy="-24" r="3.6"/><circle cx="6" cy="-24" r="3.6"/><circle cx="0" cy="-22" r="3.6"/>
+        <circle cx="-9" cy="-16" r="3.6"/><circle cx="-3" cy="-14" r="3.6"/><circle cx="3" cy="-14" r="3.6"/><circle cx="9" cy="-16" r="3.6"/>
+        <circle cx="-7" cy="-7" r="3.4"/><circle cx="0" cy="-6" r="3.4"/><circle cx="7" cy="-7" r="3.4"/>
+      </g>
+      <path d="M0 18 C-10 12 -16 6 -18 -2" stroke="#3f9142" stroke-width="3" fill="none" stroke-linecap="round"/>
+    </g>
   </defs>
-  <g opacity="0.12">
-  <use href="#soja" transform="translate(40 52) rotate(-20)"/>
-  <use href="#milho" transform="translate(132 30) rotate(18)"/>
-  <use href="#trigo" transform="translate(228 70) rotate(40)"/>
-  <use href="#soja" transform="translate(318 38) rotate(35)"/>
-  <use href="#milho" transform="translate(86 150) rotate(-32)"/>
-  <use href="#trigo" transform="translate(186 172) rotate(-15)"/>
-  <use href="#soja" transform="translate(288 150) rotate(10)"/>
-  <use href="#trigo" transform="translate(30 250) rotate(70)"/>
-  <use href="#soja" transform="translate(128 268) rotate(-45)"/>
-  <use href="#milho" transform="translate(240 260) rotate(60)"/>
-  <use href="#soja" transform="translate(330 282) rotate(-10)"/>
-  <use href="#milho" transform="translate(60 338) rotate(-8)"/>
-  <use href="#trigo" transform="translate(200 340) rotate(100)"/>
+  <g opacity="0.13">
+    <use href="#milho" transform="translate(52 64) rotate(-22) scale(.9)"/>
+    <use href="#trigo" transform="translate(160 52) rotate(20) scale(.9)"/>
+    <use href="#soja"  transform="translate(262 70) rotate(-30) scale(.85)"/>
+    <use href="#sorgo" transform="translate(366 58) rotate(26) scale(.85)"/>
+    <use href="#sorgo" transform="translate(70 196) rotate(-34) scale(.8)"/>
+    <use href="#milho" transform="translate(196 206) rotate(14) scale(.95)"/>
+    <use href="#trigo" transform="translate(320 200) rotate(-18) scale(.9)"/>
+    <use href="#soja"  transform="translate(40 340) rotate(50) scale(.85)"/>
+    <use href="#trigo" transform="translate(142 352) rotate(-50) scale(.8)"/>
+    <use href="#soja"  transform="translate(250 330) rotate(10) scale(.8)"/>
+    <use href="#milho" transform="translate(362 352) rotate(-40) scale(.8)"/>
   </g>
 </svg>

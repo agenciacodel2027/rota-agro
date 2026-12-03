@@ -517,9 +517,9 @@ h1,h2,h3{text-wrap:balance}
 /* =========================================================
    03/12 · elementos gráficos de grãos
    ========================================================= */
-.secao,.secao--creme{background-image:url(img/graos-fundo.svg);background-size:360px 360px}
+.secao,.secao--creme{background-image:url(img/graos-fundo.svg?v=3);background-size:420px 420px}
 .secao--creme{background-color:var(--creme-2)}
-.secao--escura,.secao--verde{background-image:url(img/graos-fundo.svg);background-size:420px 420px}
+.secao--escura,.secao--verde{background-image:url(img/graos-fundo.svg?v=3);background-size:420px 420px}
 .rotulo{display:inline-flex;align-items:center;gap:10px}
 .rotulo::before{content:"";width:14px;height:24px;background:url(img/espiga.svg) center/contain no-repeat;flex:none}
 .faixa i{width:16px;height:26px;border-radius:0;background:url(img/espiga.svg) center/contain no-repeat;opacity:1;filter:brightness(.35) saturate(.6)}
@@ -606,7 +606,9 @@ html[data-pele] .secao:not(.secao--escura):not(.secao--verde){background-color:v
 html[data-pele] .secao--creme{background-color:var(--fundo-2)!important}
 html[data-pele] .cartao,html[data-pele] .tabela,html[data-pele] .item,html[data-pele] .pessoa,html[data-pele] .graos__cartao,html[data-pele] .confianca__nums div,html[data-pele] .praca:not(.ativa),html[data-pele] .graos__aba:not(.ativa){background-color:var(--cartao)}
 /* fundo mais limpo: grãos bem discretos nas seções claras */
-html[data-pele] .secao:not(.secao--escura):not(.secao--verde){background-image:none}
+html[data-desenho=nao] .secao,html[data-desenho=nao] .secao--creme,html[data-desenho=nao] .secao--escura,html[data-desenho=nao] .secao--verde{background-image:none!important}
+.peles .peles__des{padding-left:11px;background:transparent;color:var(--creme);border-color:rgba(244,239,228,.35)}
+.peles .peles__des::before{display:none}
 .peles{position:fixed;left:16px;bottom:16px;z-index:900;display:flex;align-items:center;gap:6px;flex-wrap:wrap;background:rgba(12,20,14,.92);backdrop-filter:blur(8px);padding:8px 10px;border-radius:14px;box-shadow:0 12px 30px -10px rgba(0,0,0,.5);max-width:calc(100vw - 90px)}
 .peles span{font-size:12px;font-weight:700;color:var(--ouro);margin-right:4px}
 .peles button{font:inherit;font-size:12.5px;font-weight:700;border:2px solid transparent;border-radius:99px;padding:5px 11px 5px 26px;cursor:pointer;background:var(--c) ;color:var(--tinta);position:relative}
@@ -630,3 +632,4 @@ html[data-pele] .secao:not(.secao--escura):not(.secao--verde){background-image:n
   .peles button::before{display:none}
   .abertura .selo{font-size:11.5px}
 }
+@media (max-width:620px){.peles .peles__des{font-size:11px;width:auto;height:30px;border-radius:99px;padding:0 9px}}
