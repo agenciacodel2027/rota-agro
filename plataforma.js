@@ -84,10 +84,10 @@
       const db = ldb();
       if (o.id) { const i = db.ofertas.findIndex((x) => x.id === o.id); db.ofertas[i] = Object.assign(db.ofertas[i], o, { atualizado_em: new Date().toISOString() }); }
       else db.ofertas.push(Object.assign(o, { id: ++db.seq, autor: EU.id, criado_em: new Date().toISOString(), situacao: EU.equipe ? "aberta" : "analise", da_rota: !!EU.equipe }));
-      sdb(db);
+      sdb(db); return o;
     },
     async propostas() { const db = ldb(); return db.propostas.filter((p) => EU.equipe || p.autor === EU.id); },
-    async enviarProposta(p) { const db = ldb(); db.propostas.push(Object.assign(p, { id: ++db.seq, autor: EU.id, situacao: "enviada", criado_em: new Date().toISOString(), atualizado_em: new Date().toISOString() })); sdb(db); },
+    async enviarProposta(p) { const db = ldb(); db.propostas.push(Object.assign(p, { id: ++db.seq, autor: EU.id, situacao: "enviada", criado_em: new Date().toISOString(), atualizado_em: new Date().toISOString() })); sdb(db); return p; },
     async atualizarProposta(id, c) { const db = ldb(); const p = db.propostas.find((x) => x.id === id); Object.assign(p, c, { atualizado_em: new Date().toISOString() }); sdb(db); },
     async perfis() { return ldb().perfis; },
     async atualizarPerfil(id, c) { const db = ldb(); Object.assign(db.perfis.find((p) => p.id === id), c); sdb(db); }
@@ -115,10 +115,10 @@
     async salvarOferta(o) {
       const c = Object.assign({}, o); delete c.id;
       if (o.id) ok(await sb.from("ofertas").update(c).eq("id", o.id));
-      else ok(await sb.from("ofertas").insert(Object.assign(c, { situacao: EU.equipe ? "aberta" : "analise", da_rota: !!EU.equipe })));
+      else return ok(await sb.from("ofertas").insert(Object.assign(c, { situacao: EU.equipe ? "aberta" : "analise", da_rota: !!EU.equipe })).select().single());
     },
     async propostas() { return ok(await sb.from("propostas").select("*").order("atualizado_em", { ascending: false }).limit(500)); },
-    async enviarProposta(p) { ok(await sb.from("propostas").insert(p)); },
+    async enviarProposta(p) { return ok(await sb.from("propostas").insert(p).select().single()); },
     async atualizarProposta(id, c) { ok(await sb.from("propostas").update(c).eq("id", id)); },
     async perfis() { return EU.equipe ? ok(await sb.from("perfis").select("*").order("criado_em", { ascending: false })) : [EU]; },
     async atualizarPerfil(id, c) { ok(await sb.from("perfis").update(c).eq("id", id)); }
@@ -239,6 +239,39 @@
   // ---------------------------------------------------------------
   //  CARTÃO DE OFERTA
   // ---------------------------------------------------------------
+  // ---------------------------------------------------------------
+  //  PROTOCOLO: toda negociação tem número, mesmo sendo tudo online
+  //  oferta RT-2026-0007 · proposta RT-2026-0007-P12
+  // ---------------------------------------------------------------
+  const protOf = (o) => o && o.id ? "RT-" + String(o.criado_em || new Date().toISOString()).slice(0, 4) + "-" + String(o.id).padStart(4, "0") : "";
+  const protPr = (p) => { const o = ofertaDe(p.oferta_id); return (o ? protOf(o) : "RT-" + String(p.criado_em || "").slice(0, 4) + "-" + String(p.oferta_id).padStart(4, "0")) + "-P" + p.id; };
+  const dataHora = (iso) => iso ? new Date(iso).toLocaleString("pt-BR", { day: "2-digit", month: "2-digit", year: "numeric", hour: "2-digit", minute: "2-digit" }) : "";
+  function comprovante(tipo, o, p) {
+    const prot = p ? protPr(p) : protOf(o);
+    const preco = p ? (p.contra_preco || p.preco) : o.preco, sacas = p ? p.sacas : o.sacas;
+    const sit = p ? SIT_PR[p.situacao] : SIT_OF[o.situacao];
+    const linhas = [
+      ["Protocolo", prot], ["Tipo", tipo], ["Situação", sit],
+      ["Registrado em", dataHora((p || o).criado_em)], ["Última atualização", dataHora((p || o).atualizado_em || (p || o).criado_em)],
+      ["Operação", (o.lado === "venda" ? "Venda" : "Compra") + " de " + o.produto + " · " + (o.modalidade === "futuro" ? "mercado futuro, entrega " + (o.entrega || "") : "mercado físico, " + (o.entrega || "imediata"))],
+      ["Quantidade", sc(sacas)], ["Preço por saca", preco ? real(preco) : "a combinar"], ["Valor total", preco ? real(preco * sacas) : "a combinar"],
+      ["Local", o.cidade + " · " + (o.frete === "CIF" ? "CIF (entregue no destino)" : "FOB (retira no local)")],
+      ["Cliente", EU.equipe ? (p ? nomeDe(p.autor) : o.da_rota ? "Rota Agro Corretora" : nomeDe(o.autor)) : EU.nome],
+      ["Condições", [o.obs, p && p.obs].filter(Boolean).join(" · ") || "—"]
+    ];
+    const w = window.open("", "_blank"); if (!w) { alert("Libere as janelas do navegador para ver o comprovante."); return; }
+    w.document.write('<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><title>Comprovante ' + esc(prot) + '</title><style>' +
+      'body{font-family:Arial,sans-serif;color:#1b231d;max-width:640px;margin:30px auto;padding:0 20px}h1{font-size:20px;margin:0}' +
+      '.cab{display:flex;justify-content:space-between;align-items:flex-end;border-bottom:3px solid #efbd2e;padding-bottom:12px;margin-bottom:18px}' +
+      '.prot{font-size:22px;font-weight:800;color:#2f7a34}table{width:100%;border-collapse:collapse}td{padding:8px 6px;border-bottom:1px solid #e3dccb;vertical-align:top}' +
+      'td:first-child{color:#6b7368;width:38%;font-size:14px}.rod{margin-top:22px;font-size:12px;color:#6b7368}button{margin-top:18px;padding:10px 18px;border-radius:99px;border:0;background:#efbd2e;font-weight:700;cursor:pointer}@media print{button{display:none}}</style></head><body>' +
+      '<div class="cab"><div><h1>Rota Agro Corretora</h1><div>Comprovante de negociação · Plataforma Rota</div></div><div class="prot">' + esc(prot) + "</div></div><table>" +
+      linhas.map(([k, v]) => "<tr><td>" + esc(k) + "</td><td>" + esc(v) + "</td></tr>").join("") + "</table>" +
+      '<p class="rod">Registro eletrônico da Plataforma Rota, emitido em ' + esc(dataHora(new Date().toISOString())) + '. Guarde o número do protocolo: ele identifica esta negociação em qualquer conversa com a Rota e vai para o contrato quando o negócio fechar.' + (R.whatsapp ? " Dúvidas: WhatsApp (" + esc(String(R.whatsapp).slice(0, 2)) + ") " + esc(String(R.whatsapp).slice(2)) + "." : "") + "</p>" +
+      '<button onclick="print()">Imprimir ou salvar em PDF</button></body></html>');
+    w.document.close();
+  }
+
   function cartaoOferta(o, modo) {
     const ref = o.preco ? referencia(o.produto) : null;
     const dif = ref ? o.preco - ref.valor : null;
@@ -250,7 +283,7 @@
     el.innerHTML =
       '<header><span class="lado">' + (o.lado === "venda" ? "Vende" : "Compra") + "</span>" +
       '<span class="modal">' + (o.modalidade === "futuro" ? "Futuro · " + esc(o.entrega) : "Físico · " + esc(o.entrega || "Imediata")) + "</span>" +
-      (o.exemplo ? '<span class="tag">exemplo</span>' : "") + (o.situacao !== "aberta" ? '<span class="tag tag--' + o.situacao + '">' + SIT_OF[o.situacao] + "</span>" : "") + "</header>" +
+      '<span class="prot">' + protOf(o) + "</span>" + (o.exemplo ? '<span class="tag">exemplo</span>' : "") + (o.situacao !== "aberta" ? '<span class="tag tag--' + o.situacao + '">' + SIT_OF[o.situacao] + "</span>" : "") + "</header>" +
       '<h3><span>' + esc(o.produto) + "</span> " + sc(o.sacas) + "</h3>" +
       '<p class="preco">' + (o.preco ? real(o.preco) + "<small>/saca</small>" : "Preço a combinar") + "</p>" +
       (ref ? '<p class="ref">' + esc(ref.rot) + " " + real(ref.valor) + ' · <b class="' + (dif >= 0 ? "acima" : "abaixo") + '">' + real(Math.abs(dif)) + (dif >= 0 ? " acima" : " abaixo") + "</b></p>" : "") +
@@ -272,6 +305,7 @@
       bt("Editar", "bt--leve", () => formOferta(o));
       bt("Cancelar", "bt--leve", () => { if (confirm("Tirar esta oferta da mesa?")) mudarOferta(o, { situacao: "cancelada" }, "Oferta cancelada."); });
     }
+    if (meu || EU.equipe || o.situacao === "fechada") bt("Comprovante", "bt--leve", () => comprovante("Oferta", o));
     if (!ac.children.length) ac.remove();
     return el;
   }
@@ -292,6 +326,7 @@
       resumo("Sacas na mesa", Math.round(abertas.reduce((s, o) => s + (num(o.sacas) || 0), 0)).toLocaleString("pt-BR"), "somando todas as ofertas") +
       resumo("Milho CEPEA", mi ? real(mi.valor) : "—", mi ? "Campinas · " + mi.data : "carregando") +
       resumo("Soja CEPEA", so ? real(so.valor) : "—", so ? "Paranaguá · " + so.data : "carregando") +
+      (EU.equipe ? resumo("Comissão na mesa", real(abertas.reduce((t, o) => t + comissaoDe(num(o.sacas) || 0, o.preco || 0), 0)), comissaoTxt()) : "") +
       resumo("Dólar", m.dolar ? "R$ " + fmt(m.dolar.valor, 3) : "—", m.dolar ? (m.dolar.var >= 0 ? "▲ " : "▼ ") + fmt(Math.abs(m.dolar.var), 2) + "% hoje" : "");
     alertasBatidos();
 
@@ -421,7 +456,7 @@
       const bts = EU.equipe ? '<button type="button" class="bt bt--leve" data-of="' + o.id + '" data-acao="editar">Editar</button>'
         : meu ? "" : (o.preco ? '<button type="button" class="bt bt--ouro" data-of="' + o.id + '" data-acao="preco">' + (o.lado === "venda" ? "Comprar no preço" : "Vender no preço") + "</button>" : "") +
           '<button type="button" class="bt bt--leve" data-of="' + o.id + '" data-acao="proposta">Fazer proposta</button>';
-      return '<div class="pm__item pm__item--' + o.lado + '"><p class="pm__lado">' + (o.lado === "venda" ? "Vendendo" : "Comprando") + " · " + (o.modalidade === "futuro" ? "Futuro " + esc(o.entrega || "") : "Físico") + (o.exemplo ? " · exemplo" : "") + "</p>" +
+      return '<div class="pm__item pm__item--' + o.lado + '"><p class="pm__lado">' + protOf(o) + " · " + (o.lado === "venda" ? "Vendendo" : "Comprando") + " · " + (o.modalidade === "futuro" ? "Futuro " + esc(o.entrega || "") : "Físico") + (o.exemplo ? " · exemplo" : "") + "</p>" +
         "<p class=\"pm__tit\"><b>" + esc(o.produto) + "</b> " + sc(o.sacas) + " <span>" + (o.preco ? real(o.preco) + "/sc" : "a combinar") + "</span></p>" +
         (ref ? '<p class="pm__ref">' + esc(ref.rot) + " " + real(ref.valor) + "</p>" : "") +
         '<p class="pm__dados">' + (o.frete === "CIF" ? "Entregue no destino (CIF)" : "Retira no local (FOB)") + (o.validade ? " · vale até " + dataBR(o.validade) : "") + "</p>" +
@@ -479,8 +514,9 @@
         const sacas = num(f.sacas); if (!sacas || sacas <= 0) { alert("Informe a quantidade de sacas."); return false; }
         const dados = { lado: f.lado, produto: f.produto, sacas, preco: num(f.preco), modalidade: f.modalidade, entrega: f.entrega || (f.modalidade === "fisico" ? "Imediata" : ""), cidade: f.cidade, frete: f.frete, validade: f.validade || null, obs: f.obs };
         if (!novo) { dados.id = o.id; if (!EU.equipe) dados.situacao = "analise"; }
-        await B.salvarOferta(dados);
-        avisar(EU.equipe ? "Oferta na mesa." : "Recebido! A Rota confere e solta na mesa.");
+        const gravada = await B.salvarOferta(dados);
+        const pr = novo && gravada ? " Protocolo " + protOf(gravada) + "." : "";
+        avisar((EU.equipe ? "Oferta na mesa." : "Recebido! A Rota confere e solta na mesa.") + pr);
         await carregar(); ir(EU.equipe ? (novo ? "mesa" : TELA) : "minhas");
       } }]);
     const atual = () => { const f = ler(), r = referencia(f.produto), p = num(f.preco); $("#ref-form").innerHTML = r ? "Referência de hoje: " + esc(r.rot) + " <b>" + real(r.valor) + "</b>" + (p ? " · sua oferta fica " + real(Math.abs(p - r.valor)) + (p >= r.valor ? " acima" : " abaixo") : "") : ""; };
@@ -512,8 +548,8 @@
       [{ t: "Voltar", cls: "bt--leve" }, { t: "Enviar proposta", cls: "bt--ouro", f: async () => {
         const f = ler(); const p = num(f.preco), s = num(f.sacas);
         if (!p || !s) { alert("Informe o preço e as sacas."); return false; }
-        await B.enviarProposta({ oferta_id: o.id, preco: p, sacas: s, obs: f.obs, no_preco: false });
-        avisar("Proposta enviada para a Rota."); await carregar(); ir("propostas");
+        const gp = await B.enviarProposta({ oferta_id: o.id, preco: p, sacas: s, obs: f.obs, no_preco: false });
+        avisar("Proposta enviada para a Rota." + (gp && gp.id ? " Protocolo " + protPr(gp) + "." : "")); await carregar(); ir("propostas");
       } }]);
   }
 
@@ -529,7 +565,7 @@
     lista.forEach((p) => {
       const o = ofertaDe(p.oferta_id);
       const el = document.createElement("div"); el.className = "item item--" + p.situacao;
-      el.innerHTML = '<div class="item__corpo"><div class="item__tit">' + esc(resumoOferta(o)) + ' <span class="tag tag--' + p.situacao + '">' + SIT_PR[p.situacao] + "</span>" + (p.no_preco ? '<span class="tag tag--rapida">no preço</span>' : "") + (p.exemplo ? '<span class="tag">exemplo</span>' : "") + "</div>" +
+      el.innerHTML = '<div class="item__corpo"><p class="item__prot">Protocolo ' + protPr(p) + '</p><div class="item__tit">' + esc(resumoOferta(o)) + ' <span class="tag tag--' + p.situacao + '">' + SIT_PR[p.situacao] + "</span>" + (p.no_preco ? '<span class="tag tag--rapida">no preço</span>' : "") + (p.exemplo ? '<span class="tag">exemplo</span>' : "") + "</div>" +
         '<div class="item__info">' + (EU.equipe ? "<b>" + esc(nomeDe(p.autor)) + "</b> · " : "") + "Proposta: <b>" + real(p.preco) + "</b>/sc · " + sc(p.sacas) + " · total " + real(p.preco * p.sacas) + " · " + quando(p.criado_em) + "</div>" +
         (p.obs ? '<div class="item__obs">“' + esc(p.obs) + "”</div>" : "") +
         (p.contra_preco || p.resposta ? '<div class="item__resp">Rota: ' + (p.contra_preco ? "<b>" + real(p.contra_preco) + "/sc</b> " : "") + esc(p.resposta || "") + "</div>" : "") +
@@ -548,6 +584,7 @@
         bt("Aceitar " + real(p.contra_preco || p.preco), "bt--ouro", () => mudarProp(p, { situacao: "aceita" }, "Aceito! O corretor vai te chamar para o contrato."));
         bt("Recusar", "bt--leve", () => mudarProp(p, { situacao: "recusada" }, "Contraproposta recusada."));
       }
+      if (o) bt("Comprovante", "bt--leve", () => comprovante("Proposta", o, p));
       if (!ac.children.length) ac.remove();
       box.appendChild(el);
     });
@@ -561,16 +598,21 @@
         await mudarProp(p, { situacao: "contraproposta", contra_preco: c, resposta: f.resp }, "Contraproposta enviada. O cliente vê na tela dele.");
       } }]);
   }
+  const COM = R.comissao || { tipo: "R$/saca", valor: 0.2, confirmada: false };
+  const comissaoDe = (sacas, preco) => COM.tipo === "%" ? sacas * preco * COM.valor / 100 : sacas * COM.valor;
+  const comissaoTxt = () => (COM.tipo === "%" ? fmt(COM.valor, 2) + "% do valor" : real(COM.valor) + " por saca") + (COM.confirmada ? "" : " (provisória, a confirmar)");
   function fecharNegocio(p) {
     const o = ofertaDe(p.oferta_id) || {};
     const preco = p.contra_preco || p.preco;
-    janela("Fechar negócio", '<p class="grande">' + esc(o.produto) + " · " + sc(p.sacas) + " a " + real(preco) + "/sc</p><p>Total " + real(preco * p.sacas) + ". A oferta sai da mesa com o carimbo NEGÓCIO FECHADO e o contrato vai para o painel da equipe.</p>",
+    janela("Fechar negócio", '<p class="item__prot">Protocolo ' + protPr(p) + '</p><p class="grande">' + esc(o.produto) + " · " + sc(p.sacas) + " a " + real(preco) + "/sc</p><p>Total " + real(preco * p.sacas) + ". A oferta sai da mesa com o carimbo NEGÓCIO FECHADO e o contrato vai para o painel da equipe.</p>" +
+      '<p class="comissao-fechar">Comissão da Rota: <b>' + real(comissaoDe(p.sacas, preco)) + "</b><small>" + esc(comissaoTxt()) + "</small></p>",
       [{ t: "Voltar", cls: "bt--leve" }, { t: "Fechar e levar para Contratos", cls: "bt--ouro", f: async () => {
         await B.atualizarProposta(p.id, { situacao: "fechada" });
         if (o.id) await B.salvarOferta({ id: o.id, situacao: "fechada" });
         const vend = o.lado === "venda" ? o.autor : p.autor, comp = o.lado === "venda" ? p.autor : o.autor;
         const pend = JSON.parse(localStorage.getItem("rota_importar_contratos") || "[]");
         pend.push({ origem: "Plataforma Rota", data: hoje(), produto: o.produto, sacas: String(p.sacas), preco: fmt(preco, 2), modalidade: o.modalidade === "futuro" ? "Futuro" : "Físico", frete: o.frete || "FOB",
+          comissaoTipo: COM.tipo, comissaoValor: fmt(COM.valor, 2), protocolo: protPr(p),
           localEntrega: o.cidade, obs: [o.obs, p.obs, o.entrega ? "Entrega: " + o.entrega : ""].filter(Boolean).join(" · "),
           vendedor: o.da_rota && o.lado === "venda" ? null : perfilDe(vend), comprador: o.da_rota && o.lado === "compra" ? null : perfilDe(comp) });
         localStorage.setItem("rota_importar_contratos", JSON.stringify(pend));

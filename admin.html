@@ -9,7 +9,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <link rel="icon" href="img/logo.png">
-<link rel="stylesheet" href="admin.css?v=5">
+<link rel="stylesheet" href="admin.css?v=7">
 </head>
 <body>
 
@@ -52,11 +52,16 @@
       <div class="painel"><h2>Precisa de atenção</h2><ul class="alertas" id="hoje-alertas"></ul></div>
       <div class="painel"><h2>Volume por grão <small>(contratos ativos)</small></h2><div id="hoje-graos"></div></div>
     </div>
+    <div class="painel ganhos">
+      <h2>Quanto a Rota ganha <small id="ganhos-regra"></small></h2>
+      <div class="ganhos__meses" id="ganhos-meses"></div>
+      <div class="ganhos__tabela" id="ganhos-lista"></div>
+    </div>
   </section>
 
   <!-- ================= CONTRATOS ================= -->
   <section class="aba" id="aba-contratos" hidden>
-    <header class="cab"><h1>Contratos</h1><button class="bt bt--ouro" id="ct-novo">+ Novo contrato</button></header>
+    <header class="cab"><h1>Contratos</h1><div class="cab__bts"><button class="bt" id="ct-relatorio">Imprimir relatório</button><button class="bt bt--ouro" id="ct-novo">+ Novo contrato</button></div></header>
     <div class="filtros" id="ct-filtros"></div>
     <div class="lista" id="ct-lista"></div>
   </section>
@@ -165,7 +170,7 @@
 
 <div class="toast" id="toast" hidden></div>
 
-<script src="dados.js?v=8"></script>
-<script src="admin.js?v=5"></script>
+<script src="dados.js?v=9"></script>
+<script src="admin.js?v=9"></script>
 </body>
 </html>

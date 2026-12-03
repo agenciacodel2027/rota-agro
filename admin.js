@@ -45,7 +45,10 @@
     const qtd = num(c.sacas), preco = num(c.preco);
     const entregue = (c.entregas || []).reduce((s, e) => s + num(e.sacas), 0);
     const total = qtd * preco;
-    const comissao = c.comissaoTipo === "%" ? total * num(c.comissaoValor) / 100 : qtd * num(c.comissaoValor);
+    // sem comissão no contrato: usa a padrão da Rota (dados.js)
+    const semValor = !String(c.comissaoValor || "").trim() && R.comissao;
+    const cTipo = semValor ? R.comissao.tipo : c.comissaoTipo, cValor = semValor ? R.comissao.valor : num(c.comissaoValor);
+    const comissao = cTipo === "%" ? total * cValor / 100 : qtd * cValor;
     return { qtd, preco, total, entregue, saldo: Math.max(qtd - entregue, 0), comissao, pct: qtd ? Math.min(entregue / qtd, 1) : 0 };
   }
   const ativo = (c) => !["pago", "cancelado"].includes(c.situacao);
@@ -81,6 +84,32 @@
   // ================================================================
   //  HOJE
   // ================================================================
+  // quanto a Rota ganha: comissão negócio por negócio e mês a mês
+  function telaGanhos() {
+    const box = $("#ganhos-lista"); if (!box) return;
+    const C = R.comissao;
+    $("#ganhos-regra").textContent = C ? "(padrão: " + (C.tipo === "%" ? String(C.valor).replace(".", ",") + "% do valor" : real(C.valor) + " por saca") + (C.confirmada ? "" : ", provisório") + ")" : "";
+    const lista = D.contratos.filter((c) => c.situacao !== "cancelado").slice().sort((a, b) => (b.data || "").localeCompare(a.data || ""));
+    const mes = new Date().toISOString().slice(0, 7);
+    const meses = {};
+    lista.forEach((c) => { const m = (c.data || "").slice(0, 7); if (m) meses[m] = (meses[m] || 0) + contas(c).comissao; });
+    const chaves = Object.keys(meses).sort().slice(-6);
+    const maior = Math.max(1, ...chaves.map((k) => meses[k]));
+    const nomeMes = (k) => new Date(k + "-15").toLocaleDateString("pt-BR", { month: "short", year: "2-digit" });
+    $("#ganhos-meses").innerHTML = chaves.length ? chaves.map((k) => '<div class="ganhos__mes' + (k === mes ? " ganhos__mes--atual" : "") + '"><b>' + real(meses[k]) + '</b><i style="height:' + Math.max(6, Math.round(meses[k] / maior * 90)) + 'px"></i><span>' + nomeMes(k) + "</span></div>").join("") : "";
+    if (!lista.length) { box.innerHTML = '<p class="vazio">Nenhum negócio ainda. Quando fechar um contrato, a comissão aparece aqui.</p>'; return; }
+    box.innerHTML = '<div class="ganhos__linha ganhos__linha--cab"><span>Negócio</span><span>Sacas</span><span>Valor do negócio</span><span>Comissão</span><span>Situação</span></div>' +
+      lista.map((c) => {
+        const k = contas(c);
+        const regra = c.comissaoValor ? (c.comissaoTipo === "%" ? c.comissaoValor + "%" : "R$ " + c.comissaoValor + "/sc") : C ? "padrão" + (C.confirmada ? "" : ", provisório") : "sem comissão";
+        return '<button type="button" class="ganhos__linha" data-ct="' + c.id + '"><span><b>' + esc(c.produto || "") + " · " + esc(nomeCli(c.vendedorId)) + " → " + esc(nomeCli(c.compradorId)) + "</b><small>Contrato " + esc(c.numero || "") + (c.protocolo ? " · " + esc(c.protocolo) : "") + " · " + (c.data ? c.data.split("-").reverse().join("/") : "") + "</small></span>" +
+          "<span>" + sacas(k.qtd) + "</span><span>" + (k.total ? real(k.total) : "—") + "</span><span><b>" + real(k.comissao) + "</b><small>" + esc(regra) + "</small></span>" +
+          '<span class="' + (c.comissaoRecebida ? "ok" : "falta") + '">' + (c.comissaoRecebida ? "Recebida" : "A receber") + "</span></button>";
+      }).join("") +
+      '<div class="ganhos__linha ganhos__linha--total"><span>Total</span><span>' + sacas(lista.reduce((t, c) => t + contas(c).qtd, 0)) + "</span><span>" + real(lista.reduce((t, c) => t + contas(c).total, 0)) + "</span><span><b>" + real(lista.reduce((t, c) => t + contas(c).comissao, 0)) + "</b></span><span></span></div>";
+    $$(".ganhos__linha[data-ct]", box).forEach((b) => (b.onclick = () => { const c = D.contratos.find((x) => x.id === b.dataset.ct); if (c && typeof formContrato === "function") formContrato(c); }));
+  }
+
   function telaHoje() {
     const d = new Date();
     $("#hoje-data").textContent = d.toLocaleDateString("pt-BR", { weekday: "long", day: "numeric", month: "long" });
@@ -97,6 +126,7 @@
       numero("Sacas a entregar", Math.round(aEntregar).toLocaleString("pt-BR"), "saldo dos ativos") +
       numero("Comissão a receber", real(comAReceber), "ainda não recebida", true) +
       numero("Comissão recebida", real(comAno), "em " + ano);
+    telaGanhos();
 
     // alertas inteligentes
     const al = [];
@@ -157,19 +187,21 @@
       const k = contas(c);
       const atraso = k.saldo > 0 && ativo(c) && dias(c.entregaFim) < 0;
       const el = document.createElement("div"); el.className = "item";
-      el.innerHTML = '<div><div class="item__tit">Nº ' + esc(c.numero) + " · " + esc(c.produto) + " · " + sacas(k.qtd) +
+      el.innerHTML = '<div><div class="item__tit">Nº ' + esc(c.numero) + (c.protocolo ? ' <small class="prot">' + esc(c.protocolo) + "</small>" : "") + " · " + esc(c.produto) + " · " + sacas(k.qtd) +
         ' <span class="tag tag--' + c.situacao + '">' + SIT_CT[c.situacao] + "</span>" + (atraso ? '<span class="tag tag--atraso">Entrega atrasada</span>' : "") + (c.exemplo ? '<span class="tag tag--exemplo">Exemplo</span>' : "") + "</div>" +
         '<div class="item__info">' + esc(nomeCli(c.vendedorId)) + " → " + esc(nomeCli(c.compradorId)) + " · " + esc(c.modalidade || "") + " · " + (k.preco ? real(k.preco) + "/sc · total " + real(k.total) : "preço a definir") +
         " · comissão " + real(k.comissao) + (c.comissaoRecebida ? " ✔" : "") + "</div></div>" +
-        '<div class="item__acoes"><button class="bt bt--mini" data-a="ent">+ Entrega</button><button class="bt bt--mini" data-a="imp">Imprimir</button><button class="bt bt--mini bt--ouro" data-a="abrir">Abrir</button></div>' +
+        '<div class="item__acoes"><button class="bt bt--mini" data-a="ent">+ Entrega</button><button class="bt bt--mini" data-a="imp">Confirmação</button><button class="bt bt--mini" data-a="oc">Ordem de carregamento</button><button class="bt bt--mini bt--ouro" data-a="abrir">Abrir</button></div>' +
         '<div class="prog">Entregue ' + sacas(k.entregue) + '<span><i style="width:' + k.pct * 100 + '%"></i></span>' + (k.saldo ? "falta " + sacas(k.saldo) : "completo") + " · entrega até " + dataBR(c.entregaFim) + "</div>";
       el.querySelector('[data-a="abrir"]').onclick = () => formContrato(c);
       el.querySelector('[data-a="ent"]').onclick = () => formEntrega(c);
       el.querySelector('[data-a="imp"]').onclick = () => imprimir(c);
+      el.querySelector('[data-a="oc"]').onclick = () => ordemCarregamento(c);
       box.appendChild(el);
     });
   }
   $("#ct-novo").onclick = () => formContrato();
+  if ($("#ct-relatorio")) $("#ct-relatorio").onclick = () => relatorioGeral();
 
   function opsClientes(tipo) {
     const o = { "": "— escolha —" };
@@ -183,7 +215,7 @@
   }
   function formContrato(c) {
     const novo = !c;
-    c = c || { id: id(), numero: proximoNumero(), data: hojeISO(), produto: "Milho", modalidade: "Físico", frete: "FOB", comissaoTipo: "R$/saca", situacao: "negociando", entregas: [] };
+    c = c || { id: id(), numero: proximoNumero(), data: hojeISO(), produto: "Milho", modalidade: "Físico", frete: "FOB", comissaoTipo: (R.comissao || {}).tipo || "R$/saca", comissaoValor: R.comissao ? String(R.comissao.valor).replace(".", ",") : "", situacao: "negociando", entregas: [] };
     const corpo =
       '<div class="grade">' + campo("Nº do contrato", inp("numero", c.numero)) + campo("Data do negócio", inp("data", c.data, 'type="date"')) + campo("Situação", sel("situacao", SIT_CT, c.situacao)) + "</div>" +
       '<p class="secao-j">Partes</p><div class="grade">' + campo("Vendedor (produtor)", sel("vendedorId", opsClientes("produtor"), c.vendedorId || "")) + campo("Comprador", sel("compradorId", opsClientes("comprador"), c.compradorId || "")) + "</div>" +
@@ -253,11 +285,73 @@
     w.document.write('<!DOCTYPE html><html lang="pt-BR"><head><meta charset="utf-8"><title>Confirmação de negócio ' + esc(c.numero) + '</title><style>body{font-family:Segoe UI,Arial,sans-serif;max-width:760px;margin:30px auto;color:#1b231d;padding:0 20px}header{display:flex;align-items:center;gap:16px;border-bottom:3px solid #efbd2e;padding-bottom:14px}header img{width:70px;border-radius:50%}h1{font-size:22px;margin:0}table{width:100%;border-collapse:collapse;margin:16px 0}th,td{text-align:left;padding:8px;border-bottom:1px solid #ddd;font-size:14px}th{width:38%;color:#555}h2{font-size:15px;margin:22px 0 4px;text-transform:uppercase;letter-spacing:.08em;color:#2f7a34}.ass{display:flex;gap:40px;margin-top:60px}.ass div{flex:1;border-top:1px solid #333;text-align:center;padding-top:6px;font-size:13px}small{color:#666}</style></head><body>' +
       '<header><img src="' + location.href.replace(/admin\.html.*$/, "") + 'img/logo.png" alt=""><div><h1>Confirmação de negócio Nº ' + esc(c.numero) + "</h1><small>Rota Agro Corretora · " + esc(R.telefoneFixo || "") + " · " + esc(R.email || "") + "</small></div></header>" +
       "<h2>Partes</h2><table>" + linha("Vendedor", v.nome) + linha("Documento / fazenda", [v.documento, v.fazenda].filter(Boolean).join(" · ")) + linha("Cidade", v.cidade) + linha("Comprador", cp.nome) + linha("Documento", cp.documento) + linha("Cidade", cp.cidade) + "</table>" +
-      "<h2>Negócio</h2><table>" + linha("Data", dataBR(c.data)) + linha("Produto", c.produto) + linha("Modalidade", c.modalidade) + linha("Quantidade", sacas(k.qtd) + " de 60 kg") + linha("Preço por saca", k.preco ? real(k.preco) : "a definir") + linha("Valor total", k.preco ? real(k.total) : "a definir") +
+      "<h2>Negócio</h2><table>" + linha("Data", dataBR(c.data)) + (c.protocolo ? linha("Protocolo da plataforma", c.protocolo) : "") + linha("Produto", c.produto) + linha("Modalidade", c.modalidade) + linha("Quantidade", sacas(k.qtd) + " de 60 kg") + linha("Preço por saca", k.preco ? real(k.preco) : "a definir") + linha("Valor total", k.preco ? real(k.total) : "a definir") +
       linha("Frete", c.frete) + linha("Local de entrega", c.localEntrega) + linha("Período de entrega", dataBR(c.entregaIni) + " a " + dataBR(c.entregaFim)) + linha("Pagamento", dataBR(c.pagamento)) + linha("Observações", c.obs) + "</table>" +
       '<div class="ass"><div>Vendedor</div><div>Comprador</div><div>Rota Agro Corretora</div></div><p><small>Documento gerado pelo painel da Rota Agro Corretora em ' + new Date().toLocaleString("pt-BR") + ".</small></p>" +
       "<script>window.onload=()=>setTimeout(()=>print(),300)<\/script></body></html>");
     w.document.close();
+  }
+
+  // ================================================================
+  //  IMPRESSOS: ordem de carregamento, relatório geral e por cliente
+  // ================================================================
+  const ESTILO_IMP = '<style>body{font-family:Segoe UI,Arial,sans-serif;max-width:900px;margin:26px auto;color:#1b231d;padding:0 20px}header{display:flex;align-items:center;gap:16px;border-bottom:3px solid #efbd2e;padding-bottom:12px;margin-bottom:14px}header img{width:62px;border-radius:50%}h1{font-size:21px;margin:0}h2{font-size:14px;margin:20px 0 6px;text-transform:uppercase;letter-spacing:.08em;color:#2f7a34}table{width:100%;border-collapse:collapse;margin:8px 0}th,td{text-align:left;padding:7px 8px;border-bottom:1px solid #ddd;font-size:13px;vertical-align:top}thead th{background:#f3efe4;font-size:11.5px;text-transform:uppercase;letter-spacing:.05em}td.n,th.n{text-align:right;white-space:nowrap}tfoot td{font-weight:700;border-top:2px solid #1b231d}.cards{display:flex;gap:10px;flex-wrap:wrap;margin:10px 0}.cards div{flex:1;min-width:150px;border:1px solid #ddd;border-left:4px solid #efbd2e;border-radius:8px;padding:10px}.cards b{display:block;font-size:20px}.cards span{font-size:12px;color:#666}.ass{display:flex;gap:40px;margin-top:60px}.ass div{flex:1;border-top:1px solid #333;text-align:center;padding-top:6px;font-size:13px}.linha-preencher{border-bottom:1px solid #999;display:inline-block;min-width:220px;height:18px}small{color:#666}button{margin-top:16px;padding:9px 16px;border-radius:99px;border:0;background:#efbd2e;font-weight:700;cursor:pointer}@media print{button{display:none}}</style>';
+  const cabImp = (titulo, sub) => '<header><img src="' + location.href.replace(/admin\.html.*$/, "") + 'img/logo.png" alt=""><div><h1>' + titulo + "</h1><small>Rota Agro Corretora · " + esc(R.cidade || "") + " · " + esc(R.telefoneFixo || "") + " · " + esc(R.email || "") + (sub ? "<br>" + sub : "") + "</small></div></header>";
+  const rodImp = () => '<p><small>Gerado pelo painel da Rota Agro Corretora em ' + new Date().toLocaleString("pt-BR") + '.</small></p><button onclick="print()">Imprimir ou salvar em PDF</button>';
+  function abrirImp(titulo, html) {
+    const w = window.open("", "_blank"); if (!w) return alert("Libere as janelas do navegador para imprimir.");
+    w.document.write('<!DOCTYPE html><html lang="pt-BR"><head><meta charset="utf-8"><title>' + esc(titulo) + "</title>" + ESTILO_IMP + "</head><body>" + html + rodImp() + "</body></html>");
+    w.document.close();
+  }
+  // Ordem de carregamento: o "pedido" de cada carga que sai do contrato
+  function ordemCarregamento(c) {
+    const k = contas(c), v = cliente(c.vendedorId) || {}, cp = cliente(c.compradorId) || {};
+    const qt = prompt("Quantas sacas nesta carga? (falta entregar " + sacas(k.saldo) + ")", k.saldo ? Math.min(k.saldo, 600) : "");
+    if (qt === null) return;
+    c.ordens = c.ordens || []; const n = c.ordens.length + 1;
+    const numero = c.numero + "-OC" + String(n).padStart(2, "0");
+    c.ordens.push({ numero, data: hojeISO(), sacas: qt }); salvar();
+    const linha = (a, b) => "<tr><th>" + a + "</th><td>" + (b || "—") + "</td></tr>";
+    abrirImp("Ordem de carregamento " + numero,
+      cabImp("Ordem de carregamento Nº " + esc(numero), "Contrato Nº " + esc(c.numero) + (c.protocolo ? " · protocolo " + esc(c.protocolo) : "")) +
+      "<h2>Carga</h2><table>" + linha("Data de emissão", dataBR(hojeISO())) + linha("Produto", esc(c.produto)) + linha("Quantidade desta carga", esc(sacas(num(qt) || 0)) + " de 60 kg (" + esc(Math.round((num(qt) || 0) * 60).toLocaleString("pt-BR")) + " kg)") +
+      linha("Saldo do contrato antes desta carga", esc(sacas(k.saldo))) + linha("Frete", esc(c.frete || "")) + linha("Retirar em (origem)", esc([v.fazenda, v.cidade].filter(Boolean).join(" · "))) + linha("Entregar em (destino)", esc(c.localEntrega || cp.cidade || "")) + linha("Prazo de entrega", dataBR(c.entregaIni) + " a " + dataBR(c.entregaFim)) + linha("Condições de qualidade", esc(c.obs || "")) + "</table>" +
+      "<h2>Partes</h2><table>" + linha("Vendedor", esc(v.nome || "") + (v.documento ? " · " + esc(v.documento) : "")) + linha("Comprador", esc(cp.nome || "") + (cp.documento ? " · " + esc(cp.documento) : "")) + "</table>" +
+      "<h2>Transporte (preencher)</h2><table>" + linha("Transportadora", '<span class="linha-preencher"></span>') + linha("Motorista", '<span class="linha-preencher"></span>') + linha("CPF do motorista", '<span class="linha-preencher"></span>') + linha("Placa do caminhão / carreta", '<span class="linha-preencher"></span>') + linha("Peso na balança / romaneio", '<span class="linha-preencher"></span>') + "</table>" +
+      '<div class="ass"><div>Vendedor / armazém</div><div>Motorista</div><div>Rota Agro Corretora</div></div>');
+  }
+  // linhas de contratos para os relatórios
+  function tabelaContratos(lista) {
+    const t = { qtd: 0, ent: 0, total: 0, com: 0 };
+    const linhas = lista.map((c) => {
+      const k = contas(c); t.qtd += k.qtd; t.ent += k.entregue; t.total += k.total; t.com += k.comissao;
+      return "<tr><td>" + esc(c.numero || "") + (c.protocolo ? "<br><small>" + esc(c.protocolo) + "</small>" : "") + "</td><td>" + dataBR(c.data) + "</td><td>" + esc(c.produto || "") + "<br><small>" + esc(c.modalidade || "") + "</small></td><td>" + esc(nomeCli(c.vendedorId)) + "</td><td>" + esc(nomeCli(c.compradorId)) + '</td><td class="n">' + sacas(k.qtd) + '</td><td class="n">' + (k.preco ? real(k.preco) : "—") + '</td><td class="n">' + real(k.total) + '</td><td class="n">' + sacas(k.entregue) + '</td><td class="n">' + real(k.comissao) + "<br><small>" + (c.comissaoRecebida ? "recebida" : "a receber") + "</small></td><td>" + esc(SIT_CT[c.situacao] || "") + "</td></tr>";
+    }).join("");
+    return { t, html: '<table><thead><tr><th>Contrato</th><th>Data</th><th>Grão</th><th>Vendedor</th><th>Comprador</th><th class="n">Sacas</th><th class="n">Preço/sc</th><th class="n">Valor</th><th class="n">Entregue</th><th class="n">Comissão</th><th>Situação</th></tr></thead><tbody>' + (linhas || '<tr><td colspan="11">Nenhum contrato no período.</td></tr>') +
+      '</tbody><tfoot><tr><td colspan="5">Total (' + lista.length + " contrato(s))</td><td class=\"n\">" + sacas(t.qtd) + '</td><td></td><td class="n">' + real(t.total) + '</td><td class="n">' + sacas(t.ent) + '</td><td class="n">' + real(t.com) + "</td><td></td></tr></tfoot></table>" };
+  }
+  function cartoesTotais(lista, t) {
+    const rec = lista.filter((c) => c.comissaoRecebida).reduce((s, c) => s + contas(c).comissao, 0);
+    const porGrao = {}; lista.forEach((c) => { porGrao[c.produto] = (porGrao[c.produto] || 0) + contas(c).qtd; });
+    return '<div class="cards"><div><b>' + lista.length + "</b><span>negócios</span></div><div><b>" + sacas(t.qtd) + "</b><span>sacas negociadas</span></div><div><b>" + real(t.total) + "</b><span>valor movimentado</span></div><div><b>" + real(t.com) + "</b><span>comissão total</span></div><div><b>" + real(rec) + "</b><span>comissão recebida</span></div><div><b>" + real(t.com - rec) + "</b><span>comissão a receber</span></div></div>" +
+      (Object.keys(porGrao).length ? "<p><small>Por grão: " + Object.entries(porGrao).map(([g, q]) => esc(g) + " " + sacas(q)).join(" · ") + "</small></p>" : "");
+  }
+  function relatorioGeral() {
+    const op = prompt("Relatório de qual período?\n1 = este mês\n2 = este ano\n3 = tudo", "1"); if (op === null) return;
+    const hoje = hojeISO(), mes = hoje.slice(0, 7), ano = hoje.slice(0, 4);
+    const filtro = op.trim() === "1" ? (c) => (c.data || "").startsWith(mes) : op.trim() === "2" ? (c) => (c.data || "").startsWith(ano) : () => true;
+    const nomeP = op.trim() === "1" ? new Date().toLocaleDateString("pt-BR", { month: "long", year: "numeric" }) : op.trim() === "2" ? "ano de " + ano : "todo o período";
+    const lista = D.contratos.filter((c) => c.situacao !== "cancelado" && filtro(c)).sort((a, b) => (a.data || "").localeCompare(b.data || ""));
+    const tb = tabelaContratos(lista);
+    abrirImp("Relatório geral " + nomeP, cabImp("Relatório geral de negócios", "Período: " + esc(nomeP)) + cartoesTotais(lista, tb.t) + "<h2>Contratos</h2>" + tb.html);
+  }
+  function relatorioCliente(cli) {
+    const lista = D.contratos.filter((c) => c.situacao !== "cancelado" && (c.vendedorId === cli.id || c.compradorId === cli.id)).sort((a, b) => (a.data || "").localeCompare(b.data || ""));
+    const tb = tabelaContratos(lista);
+    const linha = (a, b) => b ? "<tr><th>" + a + "</th><td>" + esc(b) + "</td></tr>" : "";
+    abrirImp("Relatório " + cli.nome, cabImp("Relatório do cliente: " + esc(cli.nome)) +
+      "<h2>Cadastro</h2><table>" + linha("Tipo", { produtor: "Produtor", comprador: "Comprador", ambos: "Produtor e comprador" }[cli.tipo]) + linha("Cidade", cli.cidade) + linha("Fazenda / empresa", cli.fazenda) + linha("Documento", cli.documento) + linha("WhatsApp", cli.telefone) + linha("Grãos", cli.produtos) + linha("Área / volume", cli.area) + "</table>" +
+      cartoesTotais(lista, tb.t) + "<h2>Negócios com a Rota</h2>" + tb.html);
   }
 
   // ================================================================
@@ -306,6 +400,7 @@
     abrirJanela(novo ? "Novo cliente" : c.nome, corpo, [
       ...(novo ? [] : [{ t: "Excluir", cls: "bt--leve bt--perigo", f: () => { if (cts.length) return alert("Este cliente tem contratos. Exclua os contratos antes."); if (confirm("Excluir " + c.nome + "?")) { D.clientes = D.clientes.filter((x) => x !== c); salvar(); fecharJanela(); telaClientes(); } } }]),
       ...(tel ? [{ t: "WhatsApp", cls: "bt--verde", f: () => window.open("https://wa.me/" + tel, "_blank") }] : []),
+      ...(novo ? [] : [{ t: "Relatório do cliente", f: () => relatorioCliente(c) }]),
       { t: "Cancelar", cls: "bt--leve", f: fecharJanela },
       { t: "Salvar", cls: "bt--ouro", f: () => {
         const o = lerForm(); if (!o.nome) return alert("Escreva o nome.");
@@ -734,7 +829,7 @@
     };
     pend.forEach((n) => {
       D.contratos.push({ id: id(), numero: proximoNumero(), data: n.data || hojeISO(), produto: n.produto, modalidade: n.modalidade, frete: n.frete, sacas: n.sacas, preco: n.preco,
-        localEntrega: n.localEntrega, obs: "Plataforma Rota. " + (n.obs || ""), comissaoTipo: "R$/saca", situacao: "fechado", entregas: [],
+        localEntrega: n.localEntrega, obs: "Plataforma Rota. " + (n.obs || ""), comissaoTipo: n.comissaoTipo || "R$/saca", comissaoValor: n.comissaoValor || "", protocolo: n.protocolo || "", situacao: "fechado", entregas: [],
         vendedorId: acharCliente(n.vendedor, "produtor"), compradorId: acharCliente(n.comprador, "comprador") });
     });
     salvar(); localStorage.removeItem("rota_importar_contratos");

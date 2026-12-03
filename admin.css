@@ -141,3 +141,27 @@ h1{font-size:30px}h2{font-size:19px;margin-bottom:14px}h2 small{font-family:var(
 
 .abas .aba-link{display:flex;align-items:center;gap:8px;text-decoration:none;color:inherit;font-weight:600;padding:10px 14px;border-radius:12px;opacity:.85}
 .abas .aba-link:hover{opacity:1;background:rgba(239,189,46,.12)}
+
+
+/* ---------- quanto a Rota ganha ---------- */
+.ganhos{margin-top:18px}
+.ganhos h2 small{font-weight:600;font-size:13px;color:#6b7368}
+.ganhos__meses{display:flex;gap:14px;align-items:flex-end;margin:10px 0 18px;min-height:40px}
+.ganhos__mes{display:flex;flex-direction:column;align-items:center;gap:4px;flex:1;max-width:120px}
+.ganhos__mes b{font-size:13px}
+.ganhos__mes i{display:block;width:100%;max-width:56px;background:#2f7a34;border-radius:8px 8px 2px 2px}
+.ganhos__mes--atual i{background:#efbd2e}
+.ganhos__mes span{font-size:12px;color:#6b7368;text-transform:capitalize}
+.ganhos__tabela{display:grid;gap:4px}
+.ganhos__linha{display:grid;grid-template-columns:2.4fr 1fr 1.3fr 1.2fr .9fr;gap:10px;align-items:center;text-align:left;font:inherit;font-size:14px;background:#fffdf8;border:1px solid #e3dccb;border-radius:12px;padding:10px 14px;cursor:pointer;color:inherit}
+.ganhos__linha:hover{border-color:#2f7a34}
+.ganhos__linha small{display:block;font-size:11.5px;color:#6b7368}
+.ganhos__linha--cab{background:none;border:0;cursor:default;font-size:11.5px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:#6b7368;padding:4px 14px}
+.ganhos__linha--total{background:#0c140e;color:#f4efe4;cursor:default;border:0}
+.ganhos__linha--total b{color:#efbd2e;font-size:16px}
+.ganhos__linha .ok{color:#2f7a34;font-weight:800}
+.ganhos__linha .falta{color:#a87d0e;font-weight:800}
+@media (max-width:760px){.ganhos__linha{grid-template-columns:1fr 1fr}.ganhos__linha--cab{display:none}.ganhos__linha>span:first-child{grid-column:1/-1}}
+
+.cab__bts{display:flex;gap:8px;flex-wrap:wrap}
+.item__tit .prot{font-family:ui-monospace,Consolas,monospace;font-size:11px;color:#2f7a34;background:#eef5ea;border-radius:6px;padding:2px 6px}

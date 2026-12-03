@@ -10,6 +10,9 @@ window.ROTA = {
   regiao: "Alto Paranaíba e Triângulo Mineiro",
   fundacao: "2022-11-07",            // "3 anos" celebrados em 07/11/2025
 
+  // Comissão padrão da corretagem. PROVISÓRIA: média de mercado, confirmar com o Emanuel.
+  comissao: { tipo: "R$/saca", valor: 0.20, confirmada: false },
+
   whatsapp: "34998889570",           // WhatsApp principal (Emanuel)
   telefoneFixo: "(34) 3841-2094",    // escritório
   email: "contato@rotaagronegocios.com.br",
