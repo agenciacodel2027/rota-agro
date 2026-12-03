@@ -315,8 +315,45 @@
       const t = document.createElement("p"); t.className = "sub sub--fechados"; t.textContent = "Negócios fechados recentemente pela Rota"; box.appendChild(t);
       fechadas.forEach((o) => box.appendChild(cartaoOferta(o)));
     }
+    telaReal();
     ligarNovaOferta();
   }
+
+  // ---------------------------------------------------------------
+  //  MERCADO REAL: quem está comprando hoje, onde e por quanto
+  //  (cooperativas, sindicatos e tradings; o robô grava em mercado.json)
+  // ---------------------------------------------------------------
+  const PERTO = ["MG", "GO", "DF", "BA", "SP", "MS", "MT", "PORTO", "PR", "SC", "RS", ""];
+  const filtroReal = { produto: "Soja" };
+  function telaReal() {
+    const box = $("#mesa-real"); if (!box) return;
+    const M = (window.ROTA_MERCADO || {}).mesa;
+    const todos = M ? [].concat(M.soja || [], M.milho || [], M.trigo || []) : [];
+    if (!todos.length) { box.innerHTML = ""; return; }
+    const prods = ["Soja", "Milho", "Trigo"].filter((p) => todos.some((x) => x.produto === p));
+    if (!prods.includes(filtroReal.produto)) filtroReal.produto = prods[0];
+    const lista = todos.filter((x) => x.produto === filtroReal.produto)
+      .sort((a, b) => PERTO.indexOf(a.uf) - PERTO.indexOf(b.uf) || b.valor - a.valor);
+    const maior = Math.max(...lista.map((x) => x.valor));
+    const data = (lista[0] || {}).data || "";
+    box.innerHTML =
+      '<div class="real__cabeca"><div><p class="rotulo">Mercado real · conectado</p><h2>Quem está comprando hoje</h2>' +
+      '<p class="miudo">Preço pago ao produtor por cooperativas, sindicatos e tradings, praça por praça' + (data ? " · fechamento de " + esc(data) : "") +
+      '. Fonte: Notícias Agrícolas. A Rota negocia o seu grão contra esses preços.</p></div>' +
+      '<div class="grupo">' + prods.map((p) => '<button type="button" class="chip' + (p === filtroReal.produto ? " ativo" : "") + '" data-p="' + p + '">' + p + "</button>").join("") + "</div></div>" +
+      '<div class="real__lista">' + lista.map((x, i) => {
+        const v = x.var == null ? "" : x.var > 0 ? '<span class="sobe">▲ ' + fmt(x.var, 2) + "%</span>" : x.var < 0 ? '<span class="desce">▼ ' + fmt(Math.abs(x.var), 2) + "%</span>" : '<span class="igual">estável</span>';
+        const uf = x.uf === "PORTO" ? "Porto" : x.uf;
+        return '<article class="real__item' + (x.valor === maior ? " real__item--topo" : "") + '">' +
+          '<div class="real__onde"><b>' + esc(x.praca.replace(/\/[A-Z]{2}$/, "")) + "</b><span>" + esc(uf) + (x.comprador ? " · " + esc(x.comprador) : "") + " · " + esc(x.entrega) + "</span></div>" +
+          '<div class="real__preco"><b>' + real(x.valor) + "</b>" + v + "</div>" +
+          '<button type="button" class="bt bt--leve" data-i="' + i + '">' + (EU.equipe ? "Pôr na mesa" : "Negociar com a Rota") + "</button></article>";
+      }).join("") + "</div>";
+    $$(".grupo .chip", box).forEach((b) => (b.onclick = () => { filtroReal.produto = b.dataset.p; telaReal(); }));
+    $$(".real__item button", box).forEach((b) => (b.onclick = () => negociarReal(lista[+b.dataset.i])));
+  }
+  window.addEventListener("rota:mercado", () => { if (TELA === "mesa") { telaReal(); desenharMapa(OFERTAS.filter((o) => o.situacao === "aberta")); } });
+
   // mapa: quantas ofertas há em cada cidade; tocar filtra a mesa
   let MAPA = null, CAMADA = null;
   function desenharMapa(abertas) {
@@ -324,27 +361,93 @@
     const coords = {}; (R.atuacao || []).forEach((c) => (coords[c.cidade.replace(/ \(.*\)$/, "")] = c));
     if (!MAPA) {
       const sede = (R.atuacao || []).find((c) => c.sede) || { lat: -18.47, lng: -47.2 };
-      MAPA = L.map(box, { scrollWheelZoom: true, tap: false }).setView([sede.lat, sede.lng], 7);
+      MAPA = L.map(box, { scrollWheelZoom: true, tap: false }).setView([sede.lat, sede.lng], 6);
       L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", { maxZoom: 13, attribution: "&copy; OpenStreetMap" }).addTo(MAPA);
       CAMADA = L.layerGroup().addTo(MAPA);
+      // botões do quadro do mapa (as ações são ligadas quando ele abre)
+      MAPA.on("popupopen", (e) => {
+        const el = e.popup.getElement(); if (!el) return;
+        $$("[data-of]", el).forEach((b) => (b.onclick = () => {
+          const o = OFERTAS.find((x) => String(x.id) === b.dataset.of); if (!o) return;
+          MAPA.closePopup();
+          if (b.dataset.acao === "preco") fecharNoPreco(o); else if (b.dataset.acao === "editar") formOferta(o); else formProposta(o);
+        }));
+        $$("[data-real]", el).forEach((b) => (b.onclick = () => { MAPA.closePopup(); negociarReal(REAIS[+b.dataset.real]); }));
+      });
     }
     CAMADA.clearLayers();
+    const pts = [];
+
+    // 1) espigas: ofertas da mesa (quem vende e quem compra), cidade por cidade
     const porCidade = {};
     abertas.forEach((o) => { const k = String(o.cidade || "").replace(/ \(.*\)$/, ""); (porCidade[k] = porCidade[k] || []).push(o); });
-    const pts = [];
     Object.keys(coords).forEach((cid) => {
       const c = coords[cid], ofs = porCidade[cid] || [];
       const ativo = filtro.cidade && filtro.cidade.replace(/ \(.*\)$/, "") === cid;
-      const ic = L.divIcon({ className: "", html: '<div class="pino-of' + (ativo ? " pino-of--ativo" : "") + '"' + (ofs.length ? "" : ' style="opacity:.5"') + '><img src="img/pino-espiga.svg" alt=""><b>' + ofs.length + "</b></div>", iconSize: [34, 44], iconAnchor: [17, 43] });
-      const m = L.marker([c.lat, c.lng], { icon: ic }).addTo(CAMADA);
-      const cot = (window.ROTA_COTACOES || (window.ROTA_PUB || {}).cotacoes || []).filter((x) => x.praca === cid && x.valor && String(x.valor).toUpperCase() !== "PENDENTE");
-      m.bindPopup('<div class="popup-of"><b>' + esc(c.cidade) + "</b>" + (ofs.length ? ofs.length + " oferta(s) na mesa:<ul>" + ofs.slice(0, 6).map((o) => "<li>" + (o.lado === "venda" ? "Vende " : "Compra ") + esc(o.produto) + " · " + sc(o.sacas) + (o.preco ? " · " + real(o.preco) : "") + "</li>").join("") + "</ul>" : "Nenhuma oferta aberta aqui agora.") +
-        (cot.length ? "<small>Cotação da Rota: " + cot.map((x) => esc(x.produto) + " " + esc(x.valor)).join(" · ") + "</small>" : "") + "</div>");
-      m.on("click", () => { if (ofs.length) { filtro.cidade = ofs[0].cidade; setTimeout(telaMesa, 0); } });
+      const ic = L.divIcon({ className: "", html: '<div class="pino-of' + (ativo ? " pino-of--ativo" : "") + '"' + (ofs.length ? "" : ' style="opacity:.45"') + '><img src="img/pino-espiga.svg" alt="">' + (ofs.length ? "<b>" + ofs.length + "</b>" : "") + "</div>", iconSize: [34, 44], iconAnchor: [17, 43] });
+      const m = L.marker([c.lat, c.lng], { icon: ic, zIndexOffset: 500 }).addTo(CAMADA);
+      m.bindTooltip(c.cidade + (ofs.length ? " · " + ofs.length + " oferta(s)" : ""), { direction: "top", offset: [0, -40] });
+      m.bindPopup(() => popupOfertas(c.cidade, ofs), { className: "popup-mesa", maxWidth: 320, minWidth: 260 });
       pts.push([c.lat, c.lng]);
+    });
+
+    // 2) pontos dourados: compradores reais do mercado (cooperativas, sindicatos, tradings)
+    const M = (window.ROTA_MERCADO || {}).mesa || {};
+    REAIS = [].concat(M.soja || [], M.milho || [], M.trigo || []).filter((x) => x.lat);
+    const porPraca = {};
+    REAIS.forEach((x, i) => { (porPraca[x.praca] = porPraca[x.praca] || []).push(i); });
+    Object.keys(porPraca).forEach((pr) => {
+      const idx = porPraca[pr], x0 = REAIS[idx[0]];
+      const ic = L.divIcon({ className: "", html: '<div class="pino-real"><span>R$</span></div>', iconSize: [26, 26], iconAnchor: [13, 13] });
+      const m = L.marker([x0.lat, x0.lng], { icon: ic }).addTo(CAMADA);
+      m.bindTooltip(pr.replace(/\/[A-Z]{2}$/, "") + " · comprador real", { direction: "top", offset: [0, -12] });
+      m.bindPopup(() => popupReal(pr, idx), { className: "popup-mesa", maxWidth: 320, minWidth: 260 });
+      if (["MG", "GO", "DF"].includes(x0.uf)) pts.push([x0.lat, x0.lng]);
     });
     if (!MAPA._ajustado && pts.length) { MAPA.fitBounds(pts, { padding: [24, 24] }); MAPA._ajustado = true; }
     setTimeout(() => MAPA.invalidateSize(), 50);
+  }
+  let REAIS = [];
+  function quemDe(o) {
+    const meu = o.autor === EU.id;
+    if (o.da_rota) return "Oferta da Rota";
+    if (EU.equipe) return nomeDe(o.autor) + (perfilDe(o.autor).telefone ? " · " + perfilDe(o.autor).telefone : "");
+    return meu ? "Sua oferta" : (o.lado === "venda" ? "Produtor" : "Comprador") + " de " + o.cidade + " (a Rota apresenta quando fechar)";
+  }
+  function popupOfertas(cidade, ofs) {
+    if (!ofs.length) return '<div class="pm"><h4>' + esc(cidade) + '</h4><p class="pm__vazio">Nenhuma oferta aberta aqui agora.</p><button type="button" class="bt bt--ouro" onclick="document.querySelector(\'[data-nova-oferta]\').click()">Pôr uma oferta nesta cidade</button></div>';
+    return '<div class="pm"><h4>' + esc(cidade) + " <small>" + ofs.length + " oferta(s)</small></h4>" + ofs.map((o) => {
+      const meu = o.autor === EU.id, ref = o.preco ? referencia(o.produto) : null;
+      const bts = EU.equipe ? '<button type="button" class="bt bt--leve" data-of="' + o.id + '" data-acao="editar">Editar</button>'
+        : meu ? "" : (o.preco ? '<button type="button" class="bt bt--ouro" data-of="' + o.id + '" data-acao="preco">' + (o.lado === "venda" ? "Comprar no preço" : "Vender no preço") + "</button>" : "") +
+          '<button type="button" class="bt bt--leve" data-of="' + o.id + '" data-acao="proposta">Fazer proposta</button>';
+      return '<div class="pm__item pm__item--' + o.lado + '"><p class="pm__lado">' + (o.lado === "venda" ? "Vendendo" : "Comprando") + " · " + (o.modalidade === "futuro" ? "Futuro " + esc(o.entrega || "") : "Físico") + (o.exemplo ? " · exemplo" : "") + "</p>" +
+        "<p class=\"pm__tit\"><b>" + esc(o.produto) + "</b> " + sc(o.sacas) + " <span>" + (o.preco ? real(o.preco) + "/sc" : "a combinar") + "</span></p>" +
+        (ref ? '<p class="pm__ref">' + esc(ref.rot) + " " + real(ref.valor) + "</p>" : "") +
+        '<p class="pm__dados">' + (o.frete === "CIF" ? "Entregue no destino (CIF)" : "Retira no local (FOB)") + (o.validade ? " · vale até " + dataBR(o.validade) : "") + "</p>" +
+        '<p class="pm__quem">👤 ' + esc(quemDe(o)) + "</p>" + (o.obs ? '<p class="pm__obs">' + esc(o.obs) + "</p>" : "") +
+        (bts ? '<div class="pm__bts">' + bts + "</div>" : "") + "</div>";
+    }).join("") + "</div>";
+  }
+  function popupReal(praca, idx) {
+    const itens = idx.map((i) => REAIS[i]);
+    return '<div class="pm"><p class="pm__selo">● Comprador real · mercado de hoje</p><h4>' + esc(praca.replace(/\/[A-Z]{2}$/, "")) + " <small>" + esc(itens[0].uf === "PORTO" ? "Porto" : itens[0].uf) + "</small></h4>" +
+      itens.map((x) => {
+        const i = REAIS.indexOf(x);
+        return '<div class="pm__item pm__item--compra"><p class="pm__lado">Comprando · ' + esc(x.entrega) + "</p>" +
+          '<p class="pm__tit"><b>' + esc(x.produto) + "</b> <span>" + real(x.valor) + "/sc</span></p>" +
+          '<p class="pm__quem">🏢 ' + esc(x.comprador || "Comprador da praça") + "</p>" +
+          '<p class="pm__dados">Fechamento de ' + esc(x.data) + (x.var ? " · " + (x.var > 0 ? "▲ " : "▼ ") + fmt(Math.abs(x.var), 2) + "%" : "") + " · fonte: Notícias Agrícolas</p>" +
+          '<div class="pm__bts"><button type="button" class="bt bt--ouro" data-real="' + i + '">' + (EU.equipe ? "Pôr na mesa" : "Negociar com a Rota") + "</button></div></div>";
+      }).join("") + "</div>";
+  }
+  function negociarReal(x) {
+    if (!x) return;
+    const disp = /dispon/i.test(x.entrega);
+    const ref = "Mercado real: " + (x.comprador || "comprador") + " paga " + real(x.valor) + " em " + x.praca + " (" + x.entrega + ", " + x.data + ").";
+    const base = { produto: x.produto, preco: x.valor, modalidade: disp ? "fisico" : "futuro", entrega: disp ? "Imediata" : x.entrega, obs: ref, _novo: true };
+    formOferta(EU.equipe ? Object.assign(base, { lado: "compra", cidade: x.praca, frete: "CIF" })
+                         : Object.assign(base, { lado: "venda", cidade: EU.cidade || "Coromandel", frete: "FOB" }));
   }
 
   const resumo = (r, v, s) => '<div class="num"><span>' + r + "</span><b>" + v + "</b><small>" + s + "</small></div>";
@@ -355,7 +458,7 @@
   //  NOVA OFERTA / EDITAR
   // ---------------------------------------------------------------
   function formOferta(o) {
-    const novo = !o; o = o || { lado: EU.tipo === "comprador" ? "compra" : "venda", produto: "Milho", modalidade: "fisico", entrega: "Imediata", cidade: EU.cidade || "Coromandel", frete: "FOB" };
+    const novo = !o || !!o._novo; o = o || { lado: EU.tipo === "comprador" ? "compra" : "venda", produto: "Milho", modalidade: "fisico", entrega: "Imediata", cidade: EU.cidade || "Coromandel", frete: "FOB" };
     const listaCid = CIDADES.includes(o.cidade) ? CIDADES : CIDADES.concat(o.cidade ? [o.cidade] : []);
     janela(novo ? (EU.equipe ? "Oferta da Rota" : "Colocar oferta na mesa") : "Editar oferta",
       '<div class="dupla">' + campo("Eu quero", '<select name="lado">' + opcoes([["venda", "Vender"], ["compra", "Comprar"]], o.lado) + "</select>") +

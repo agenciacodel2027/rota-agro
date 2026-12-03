@@ -1,7 +1,7 @@
 # Robô de preços da Rota Agro: busca o mercado de grãos físico e futuro e grava mercado.json na raiz do site.
 # Roda sozinho no GitHub (.github/workflows/mercado.yml), a cada 30 min nos dias úteis. Só usa a biblioteca padrão.
 # Teste no PC:  python rota-agronegocios/robo/mercado.py
-import html, json, os, re, sys, time, urllib.request
+import html, json, os, re, sys, time, urllib.parse, urllib.request
 from datetime import datetime, timezone, timedelta
 
 RAIZ = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -112,6 +112,57 @@ def dolar():
         return None
 
 
+def mesa_real(pagina, produto):
+    """Todas as praças: quem está comprando, onde e por quanto (mercado real do dia)."""
+    data, ls = tabela(pagina)
+    out = []
+    for l in ls:
+        v = num(l[1]) if len(l) > 1 else None
+        if v is None:
+            continue
+        nome = re.sub(r"\s+", " ", l[0]).strip()
+        partes = re.findall(r"\(([^)]*)\)", nome)
+        base = re.sub(r"\s*\(.*$", "", nome).strip()
+        entrega = next((x for x in partes if re.match(r"(?i)dispon|[A-Z][a-z]{2}/", x)), "")
+        comprador = next((x for x in reversed(partes) if x != entrega), "")
+        uf = (re.search(r"/([A-Z]{2})(?![a-z])", nome) or re.search(r"(PORTO)", nome.upper()))
+        out.append({"produto": produto, "praca": base, "uf": uf.group(1) if uf else "", "comprador": comprador,
+                    "entrega": entrega or "disponível", "valor": v, "var": num(l[2]) if len(l) > 2 else None,
+                    "unidade": "R$/sc 60 kg", "data": data, "fonte": "Notícias Agrícolas"})
+    return out
+
+
+# Coordenadas das praças (para o mapa da Mesa). Busca uma vez no OpenStreetMap e guarda em robo/coordenadas.json.
+COORD = os.path.join(os.path.dirname(os.path.abspath(__file__)), "coordenadas.json")
+APELIDO = {"Oeste da Bahia/BA": "Barreiras, Bahia", "Porto Paranaguá": "Paranaguá, Paraná", "Porto Rio Grande": "Rio Grande, Rio Grande do Sul",
+           "Porto Santos/SP": "Santos, São Paulo", "Porto Santos": "Santos, São Paulo"}
+
+
+def coordenadas(itens):
+    try:
+        cache = json.load(open(COORD, encoding="utf-8"))
+    except Exception:
+        cache = {}
+    mudou = False
+    for x in itens:
+        k = x["praca"]
+        if k not in cache:
+            q = APELIDO.get(k) or re.sub(r"/([A-Z]{2})$", r", \1", k) + ", Brasil"
+            try:
+                j = json.loads(baixar("https://nominatim.openstreetmap.org/search?format=json&limit=1&countrycodes=br&q=" + urllib.parse.quote(q)))
+                cache[k] = [round(float(j[0]["lat"]), 4), round(float(j[0]["lon"]), 4)] if j else None
+            except Exception as e:
+                print("  aviso: coordenada", k, e)
+                continue
+            mudou = True
+            time.sleep(1.1)
+        if cache.get(k):
+            x["lat"], x["lng"] = cache[k]
+    if mudou:
+        json.dump(cache, open(COORD, "w", encoding="utf-8"), ensure_ascii=False, indent=0)
+    return itens
+
+
 def main():
     antigo = {}
     if os.path.exists(SAIDA):
@@ -119,7 +170,7 @@ def main():
             antigo = json.load(open(SAIDA, encoding="utf-8"))
         except Exception:
             pass
-    M = {"atualizado": datetime.now(BRT).strftime("%Y-%m-%d %H:%M"), "fisico": {}, "futuro": {}, "fontes": [
+    M = {"atualizado": datetime.now(BRT).strftime("%Y-%m-%d %H:%M"), "fisico": {}, "futuro": {}, "mesa": {}, "fontes": [
         "CEPEA/Esalq e cooperativas, via Notícias Agrícolas", "B3 e CME Group (Chicago), via Notícias Agrícolas e Yahoo Finance", "AwesomeAPI (dólar)"]}
     tarefas = [
         ("fisico", "indicadores", lambda: [x for x in (
@@ -132,6 +183,9 @@ def main():
         ("futuro", "milho_chicago", lambda: contratos("milho/milho-bolsa-de-chicago-cme-group", "Milho", "Chicago", "US$/bushel", 3)[1]),
         ("futuro", "trigo_chicago", lambda: contratos("trigo/trigo-bolsa-de-chicago-cme-group", "Trigo", "Chicago", "US$/bushel", 3)[1]),
         ("futuro", "chicago_agora", chicago_ao_vivo),
+        ("mesa", "soja", lambda: coordenadas(mesa_real("soja/soja-mercado-fisico-sindicatos-e-cooperativas", "Soja"))),
+        ("mesa", "milho", lambda: coordenadas(mesa_real("milho/milho-mercado-fisico-sindicatos-e-cooperativas", "Milho"))),
+        ("mesa", "trigo", lambda: coordenadas(mesa_real("trigo/trigo-mercado-fisico", "Trigo"))),
     ]
     falhas = 0
     for grupo, chave, f in tarefas:
