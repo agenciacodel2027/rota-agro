@@ -1,0 +1,371 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Rota Agro Corretora · Compra e venda de grãos em Coromandel</title>
+<meta name="description" content="Rota Agro Corretora, solução em agronegócio: compra e venda de milho, soja, sorgo e trigo no mercado físico e futuro, em Coromandel (MG).">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,700&family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="">
+<link rel="stylesheet" href="estilo.css?v=10">
+<link rel="icon" href="img/logo.png">
+</head>
+<body>
+
+<header class="topo" id="topo">
+  <div class="ticker" aria-label="Cotações ao vivo"><div class="ticker__trilho" id="ticker"><span class="tk">Carregando cotações…</span></div></div>
+  <div class="topo__in">
+    <a href="#inicio" class="marca" aria-label="Rota Agro Corretora, início">
+<svg class="marca__logo" viewBox="0 0 330 130" role="img" aria-label="Rota Agro Corretora">
+<g class="lg-espiga">
+  <g fill="#f2c230"><rect x="31.9" y="10.0" width="7.2" height="6.6" rx="2.6"/><rect x="40.9" y="10.0" width="7.2" height="6.6" rx="2.6"/><rect x="29.2" y="18.2" width="7.2" height="6.6" rx="2.6"/><rect x="36.4" y="18.2" width="7.2" height="6.6" rx="2.6"/><rect x="43.6" y="18.2" width="7.2" height="6.6" rx="2.6"/><rect x="28.4" y="26.4" width="7.2" height="6.6" rx="2.6"/><rect x="36.4" y="26.4" width="7.2" height="6.6" rx="2.6"/><rect x="44.4" y="26.4" width="7.2" height="6.6" rx="2.6"/><rect x="27.9" y="34.6" width="7.2" height="6.6" rx="2.6"/><rect x="36.4" y="34.6" width="7.2" height="6.6" rx="2.6"/><rect x="44.9" y="34.6" width="7.2" height="6.6" rx="2.6"/><rect x="27.7" y="42.8" width="7.2" height="6.6" rx="2.6"/><rect x="36.4" y="42.8" width="7.2" height="6.6" rx="2.6"/><rect x="45.1" y="42.8" width="7.2" height="6.6" rx="2.6"/><rect x="27.9" y="51.0" width="7.2" height="6.6" rx="2.6"/><rect x="36.4" y="51.0" width="7.2" height="6.6" rx="2.6"/><rect x="44.9" y="51.0" width="7.2" height="6.6" rx="2.6"/><rect x="28.5" y="59.2" width="7.2" height="6.6" rx="2.6"/><rect x="36.4" y="59.2" width="7.2" height="6.6" rx="2.6"/><rect x="44.3" y="59.2" width="7.2" height="6.6" rx="2.6"/><rect x="29.4" y="67.4" width="7.2" height="6.6" rx="2.6"/><rect x="36.4" y="67.4" width="7.2" height="6.6" rx="2.6"/><rect x="43.4" y="67.4" width="7.2" height="6.6" rx="2.6"/><rect x="32.1" y="75.6" width="7.2" height="6.6" rx="2.6"/><rect x="40.7" y="75.6" width="7.2" height="6.6" rx="2.6"/><rect x="33.5" y="83.8" width="7.2" height="6.6" rx="2.6"/><rect x="39.3" y="83.8" width="7.2" height="6.6" rx="2.6"/><rect x="32.9" y="92.0" width="7.2" height="6.6" rx="2.6"/><rect x="39.9" y="92.0" width="7.2" height="6.6" rx="2.6"/></g>
+  <path d="M38 112 C18 98 8 70 14 40 C22 62 30 80 40 96Z" fill="#3f9142"/>
+  <path d="M42 112 C62 98 72 70 66 40 C58 62 50 80 40 96Z" fill="#2f7a34"/>
+  <path d="M40 112 L40 124" stroke="#2f7a34" stroke-width="5" stroke-linecap="round"/>
+</g>
+<text x="86" y="66" font-family="Manrope,Arial Black,sans-serif" font-weight="800" font-size="62" letter-spacing="-1" fill="#fff">ROTA</text>
+<rect x="88" y="74" width="232" height="4" rx="2" fill="#2f7a34"/>
+<text x="88" y="100" font-family="Manrope,Arial,sans-serif" font-weight="800" font-size="21" letter-spacing="1.2" fill="#fff">AGRO CORRETORA</text>
+<text x="88" y="121" font-family="Manrope,Arial,sans-serif" font-weight="700" font-style="italic" font-size="15" fill="#4fae4a">Solução em Agronegócio!</text>
+</svg>
+    </a>
+    <button class="hamb" id="hamb" type="button" aria-label="Abrir menu" aria-expanded="false" aria-controls="menu"><span></span><span></span><span></span></button>
+    <nav class="menu" id="menu" aria-label="Menu principal">
+      <a href="#servicos">O que fazemos</a>
+      <a href="#mercado">Mercado</a>
+      <a href="#mapa">Onde atuamos</a>
+      <a href="#oportunidades">Oportunidades</a>
+      <a href="#quem">Quem somos</a>
+      <a href="#negocio">Fazer negócio</a>
+    </nav>
+    <a class="botao botao--pequeno js-zap" href="#negocio">Falar com o corretor</a>
+  </div>
+</header>
+
+<main>
+
+<!-- ============ ABERTURA ============ -->
+<section class="abertura" id="inicio">
+  <svg class="abertura__campo" viewBox="0 0 1440 820" preserveAspectRatio="xMaxYMax slice" aria-hidden="true">
+    <defs>
+      <linearGradient id="ceu" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0" stop-color="#16301f"/>
+        <stop offset=".55" stop-color="#2c4a2f"/>
+        <stop offset="1" stop-color="#b9812d"/>
+      </linearGradient>
+      <radialGradient id="sol" cx=".72" cy=".62" r=".35">
+        <stop offset="0" stop-color="#f6d58a" stop-opacity=".95"/>
+        <stop offset=".35" stop-color="#e3a94a" stop-opacity=".45"/>
+        <stop offset="1" stop-color="#e3a94a" stop-opacity="0"/>
+      </radialGradient>
+      <linearGradient id="morro1" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0" stop-color="#3c5a34"/><stop offset="1" stop-color="#22391f"/>
+      </linearGradient>
+      <linearGradient id="lavoura" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0" stop-color="#c79a3c"/><stop offset="1" stop-color="#7d5a1f"/>
+      </linearGradient>
+      <pattern id="linhas" width="26" height="26" patternUnits="userSpaceOnUse" patternTransform="rotate(-8)">
+        <rect width="26" height="26" fill="url(#lavoura)"/>
+        <rect width="26" height="5" fill="#a77a2a" opacity=".55"/>
+      </pattern>
+    </defs>
+    <rect width="1440" height="820" fill="url(#ceu)"/>
+    <rect width="1440" height="820" fill="url(#sol)"/>
+    <circle class="sol" cx="1040" cy="500" r="70" fill="#f8dc9a"/>
+    <path class="morro m3" d="M0 520 C220 470 380 500 560 480 C760 455 900 500 1100 470 C1260 448 1360 470 1440 460 L1440 820 L0 820Z" fill="#4c6a3d" opacity=".75"/>
+    <path class="morro m2" d="M0 580 C200 540 420 600 640 560 C860 520 1040 590 1240 555 C1330 540 1400 548 1440 545 L1440 820 L0 820Z" fill="url(#morro1)"/>
+    <path class="morro m1" d="M0 660 C300 610 520 650 760 630 C1000 610 1200 660 1440 625 L1440 820 L0 820Z" fill="url(#linhas)"/>
+    <!-- estrada: a "rota" -->
+    <path class="estrada" d="M380 820 C520 740 700 700 880 640 C980 607 1030 560 1040 545" stroke="#e7cf98" stroke-width="10" fill="none" stroke-linecap="round" opacity=".9"/>
+    <path class="estrada-tra" d="M380 820 C520 740 700 700 880 640 C980 607 1030 560 1040 545" stroke="#16301f" stroke-width="2.5" fill="none" stroke-dasharray="14 16"/>
+    <!-- silos -->
+    <g class="silos" transform="translate(1180 455)">
+      <rect x="0" y="20" width="46" height="110" rx="4" fill="#d8d2c2"/>
+      <path d="M0 22 L23 0 L46 22Z" fill="#bfb7a3"/>
+      <rect x="58" y="44" width="38" height="86" rx="4" fill="#cbc4b2"/>
+      <path d="M58 46 L77 28 L96 46Z" fill="#aea690"/>
+      <rect x="-30" y="70" width="26" height="60" fill="#8a7d63"/>
+    </g>
+  </svg>
+
+  <figure class="abertura__dono">
+    <img src="img/emanuel-terno.jpg" onerror="this.onerror=null;this.src='img/emanuel.jpg'" alt="Emanuel de Paula, da Rota Agro Corretora" width="361" height="433">
+    <figcaption><b>Emanuel de Paula</b><span>Diretor Comercial · fale direto comigo</span></figcaption>
+  </figure>
+  <div class="abertura__texto">
+    <p class="selo">Solução em agronegócio · Coromandel – MG</p>
+    <h1>Seu grão<br>no <em>rumo certo</em>.</h1>
+    <p class="abertura__sub">Compra e venda de milho, soja, sorgo e trigo, no mercado físico disponível e no futuro. Com experiência e inteligência de mercado, levamos rentabilidade e segurança a cada negócio.</p>
+    <div class="abertura__acoes">
+      <a class="botao js-zap" href="#negocio">Quero negociar meus grãos</a>
+      <a class="botao botao--vazado" href="#cotacoes">Ver cotações de hoje</a>
+    </div>
+    <a class="abertura__chip js-zap" href="#negocio"><img src="img/emanuel.jpg" alt="" width="52" height="52"><span><b>Emanuel de Paula</b>Diretor Comercial · <i>fale no WhatsApp</i></span></a>
+    <ul class="abertura__provas">
+      <li><b id="anos-casa">+3 anos</b> fazendo bons negócios</li>
+      <li><b>+6 mil</b> seguidores no Instagram</li>
+      <li><b>Físico e futuro</b> do jeito que você precisa</li>
+    </ul>
+  </div>
+</section>
+
+<!-- ============ FAIXA ============ -->
+<div class="faixa" aria-hidden="true">
+  <div class="faixa__trilho">
+    <span>Milho</span><i></i><span>Soja</span><i></i><span>Sorgo</span><i></i><span>Trigo</span><i></i><span>Mercado físico</span><i></i><span>Mercado futuro</span><i></i><span>Milho</span><i></i><span>Soja</span><i></i><span>Sorgo</span><i></i><span>Trigo</span><i></i><span>Mercado físico</span><i></i><span>Mercado futuro</span><i></i>
+  </div>
+</div>
+
+<!-- ============ SERVIÇOS ============ -->
+<section class="secao" id="servicos">
+  <div class="secao__cabeca revelar">
+    <p class="rotulo">O que fazemos</p>
+    <h2>Solução inteligente na compra e venda de grãos.</h2>
+  </div>
+
+  <div class="cartoes cartoes--6">
+    <article class="cartao revelar">
+      <svg class="cartao__icone" viewBox="0 0 48 48" aria-hidden="true"><path d="M24 44V14M24 20c-6 0-10-4-10-10 6 0 10 4 10 10Zm0 0c6 0 10-4 10-10-6 0-10 4-10 10Zm0 10c-6 0-10-4-10-10 6 0 10 4 10 10Zm0 0c6 0 10-4 10-10-6 0-10 4-10 10Z" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round"/></svg>
+      <h3>Compra e venda no físico</h3>
+      <p>O grão que já está no armazém ou na lavoura, vendido no preço do dia para cerealistas, cooperativas, indústrias e fábricas de ração.</p>
+      <ul><li>Milho · Soja · Sorgo · Trigo</li><li>Lotes pequenos e grandes</li></ul>
+    </article>
+    <article class="cartao revelar">
+      <svg class="cartao__icone" viewBox="0 0 48 48" aria-hidden="true"><rect x="8" y="10" width="32" height="30" rx="4" fill="none" stroke="currentColor" stroke-width="2.4"/><path d="M8 18h32M16 6v8M32 6v8M15 26h6M15 32h10" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg>
+      <h3>Venda futura e a termo</h3>
+      <p>Negocie hoje a safra que ainda vai colher. Preço, volume e data de entrega combinados no contrato.</p>
+      <ul><li>Venda antecipada da safra</li><li>Contratos a fixar e a termo</li></ul>
+    </article>
+    <article class="cartao revelar">
+      <svg class="cartao__icone" viewBox="0 0 48 48" aria-hidden="true"><path d="M24 6 8 12v10c0 10 7 17 16 20 9-3 16-10 16-20V12Z" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round"/><path d="m17 24 5 5 9-10" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      <h3>Proteção de preço</h3>
+      <p>Orientação para travar preço e reduzir o risco da oscilação de Chicago, da B3 e do dólar na sua margem.</p>
+      <ul><li>Leitura de mercado diária</li><li>Melhor momento de vender</li></ul>
+    </article>
+    <article class="cartao revelar">
+      <svg class="cartao__icone" viewBox="0 0 48 48" aria-hidden="true"><path d="M4 14h24v18H4zM28 20h9l7 7v5H28z" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round"/><circle cx="12" cy="35" r="4" fill="none" stroke="currentColor" stroke-width="2.4"/><circle cx="36" cy="35" r="4" fill="none" stroke="currentColor" stroke-width="2.4"/></svg>
+      <h3>Logística e frete</h3>
+      <p>Frete FOB ou CIF combinado antes de carregar, com acompanhamento da entrega até o destino.</p>
+      <ul><li>Agendamento de carregamento</li><li>Romaneio e pesagem conferidos</li></ul>
+    </article>
+    <article class="cartao revelar">
+      <svg class="cartao__icone" viewBox="0 0 48 48" aria-hidden="true"><circle cx="21" cy="21" r="12" fill="none" stroke="currentColor" stroke-width="2.4"/><path d="m30 30 12 12" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/><path d="M16 21h10M21 16v10" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg>
+      <h3>Classificação e qualidade</h3>
+      <p>Umidade, impureza e avariados conferidos para o seu grão ser pago pelo que realmente vale.</p>
+      <ul><li>Acompanhamento da amostra</li><li>Sem surpresa no desconto</li></ul>
+    </article>
+    <article class="cartao revelar">
+      <svg class="cartao__icone" viewBox="0 0 48 48" aria-hidden="true"><path d="M6 40h36M10 40V22h8v18M20 40V14h8v26M30 40V26h8v14" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round"/></svg>
+      <h3>Inteligência de mercado</h3>
+      <p>Cotações do dia, alertas de oportunidade e a leitura de quem acompanha o mercado o dia inteiro.</p>
+      <ul><li>Alerta de Rota no WhatsApp</li><li>Cotações da região</li></ul>
+    </article>
+  </div>
+</section>
+
+<!-- ============ MAPA ============ -->
+<section class="secao secao--escura" id="mapa">
+  <div class="mapa">
+    <div class="mapa__texto revelar">
+      <p class="rotulo">Onde atuamos</p>
+      <h2>Do Alto Paranaíba para o mercado.</h2>
+      <p>Base em Coromandel e negócios com produtores e compradores de toda a região. Toque numa cidade para ver o preço do dia naquela praça.</p>
+      <ul class="mapa__lista" id="mapa-lista"></ul>
+    </div>
+    <div class="mapa__caixa revelar"><div id="mapa-leaflet" role="region" aria-label="Mapa da região de atuação"></div><button class="mapa__ativar" id="mapa-ativar" type="button">Toque para mexer no mapa</button></div>
+  </div>
+</section>
+
+<!-- ============ COTAÇÕES ============ -->
+<section class="secao" id="cotacoes">
+  <div class="cotacoes">
+    <div class="cotacoes__texto revelar">
+      <p class="rotulo">Cotações de referência</p>
+      <h2>O preço do dia, praça por praça.</h2>
+      <p>Valores de referência da nossa região. O preço final depende de volume, qualidade, local de entrega e prazo. Peça a cotação do seu lote.</p>
+      <p class="cotacoes__data">Atualizado em: <b id="cot-data">sob consulta</b></p>
+      <a class="botao js-zap" data-msg="Olá! Quero a cotação do meu lote." href="#negocio">Pedir cotação do meu lote</a>
+    </div>
+    <div class="cotacoes__lado revelar">
+      <div class="pracas" id="pracas" role="tablist" aria-label="Escolha a cidade"></div>
+    <div class="tabela" role="table" aria-label="Cotações de referência">
+      <div class="tabela__linha tabela__cab" role="row">
+        <span role="columnheader">Produto</span><span role="columnheader">Praça</span><span role="columnheader">Preço</span>
+      </div>
+      <div id="cot-linhas"></div>
+    </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ COMO FUNCIONA ============ -->
+<section class="secao secao--escura" id="como">
+  <div class="secao__cabeca revelar">
+    <p class="rotulo">Como funciona</p>
+    <h2>Do seu armazém até o dinheiro na conta.</h2>
+  </div>
+  <ol class="passos">
+    <li class="passo revelar">
+      <span class="passo__num">01</span>
+      <h3>Você conta o que tem</h3>
+      <p>Grão, quantidade, onde está e quando pode entregar. Pode ser por mensagem mesmo.</p>
+    </li>
+    <li class="passo revelar">
+      <span class="passo__num">02</span>
+      <h3>A gente busca o comprador</h3>
+      <p>Consultamos quem está comprando na região e trazemos as propostas lado a lado, com preço, prazo e frete.</p>
+    </li>
+    <li class="passo revelar">
+      <span class="passo__num">03</span>
+      <h3>Você escolhe e fecha</h3>
+      <p>Negócio fechado por escrito, com as condições claras. Nada de surpresa na hora de receber.</p>
+    </li>
+    <li class="passo revelar">
+      <span class="passo__num">04</span>
+      <h3>Acompanhamos a entrega</h3>
+      <p>Carregamento, pesagem, classificação e pagamento: a gente fica do seu lado até o fim.</p>
+    </li>
+  </ol>
+  <svg class="rota-linha" viewBox="0 0 1200 60" preserveAspectRatio="none" aria-hidden="true"><path d="M0 30 C200 0 400 60 600 30 C800 0 1000 60 1200 30" fill="none" stroke="#d9a441" stroke-width="2" stroke-dasharray="8 10"/></svg>
+</section>
+
+<!-- ============ MERCADO AGORA ============ -->
+<section class="secao secao--creme" id="mercado">
+  <div class="secao__cabeca secao__cabeca--linha revelar">
+    <div><p class="rotulo">Mercado agora</p><h2>Chicago, B3 e dólar em tempo real.</h2></div>
+    <p class="secao__apoio secao__apoio--escuro">As referências que mexem no preço do seu grão, atualizadas o dia inteiro. Quer saber o que isso dá na sua saca? A gente traduz.</p>
+  </div>
+  <div class="mercado revelar">
+    <div class="mercado__dolar" id="dolar-cartao">
+      <span class="mercado__rot">Dólar comercial</span>
+      <b id="dolar-valor">—</b>
+      <span id="dolar-var" class="mercado__var"></span>
+      <small id="dolar-hora">atualizando…</small>
+    </div>
+    <div class="mercado__widget"><div class="tradingview-widget-container" id="tv-mercado"></div></div>
+  </div>
+  <p class="mercado__nota">Cotações de bolsa com atraso de até 15 minutos, fornecidas pela TradingView e pela AwesomeAPI. Servem de referência e não são oferta de compra.</p>
+</section>
+
+<!-- ============ OPORTUNIDADES ============ -->
+<section class="secao secao--escura" id="oportunidades">
+  <div class="secao__cabeca secao__cabeca--linha revelar">
+    <div>
+      <p class="rotulo">⚠ Alerta de Rota</p>
+      <h2>Oportunidades de compra e venda.</h2>
+    </div>
+    <p class="secao__apoio">Lotes que a nossa mesa está negociando agora. Viu algo que interessa? Chame no WhatsApp antes que feche.</p>
+  </div>
+  <div class="lotes" id="lotes"></div>
+</section>
+
+<!-- ============ QUEM SOMOS ============ -->
+<section class="secao" id="quem">
+  <div class="quem">
+    <figure class="quem__foto revelar">
+      <img src="img/emanuel.jpg" alt="Emanuel de Paula, diretor comercial da Rota Agro Corretora" loading="lazy" width="361" height="433">
+      <figcaption><b>Emanuel de Paula</b><span>Diretor Comercial</span></figcaption>
+    </figure>
+    <div class="quem__texto revelar">
+      <p class="rotulo">Quem somos</p>
+      <h2>Negocie com especialista e tenha certeza de bons negócios.</h2>
+      <p>A Rota Agro Corretora nasceu em novembro de 2022, em Coromandel, e virou um marco na comercialização de grãos da região. Atuamos de forma assistida e assessorada: mais do que boas conexões, construímos parcerias sólidas, transparentes e duradouras.</p>
+      <blockquote>“Nossa missão é valorizar nossos parceiros e clientes, oferecendo oportunidades justas, seguras e competitivas.”</blockquote>
+      <div class="equipe" id="equipe"></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ POR QUE ============ -->
+<section class="secao secao--creme" id="porque">
+  <div class="porque">
+    <div class="porque__grande revelar">
+      <p class="rotulo">Por que a Rota</p>
+      <h2>Corretor bom é aquele que conhece a estrada.</h2>
+      <p>Somos daqui. Conhecemos as fazendas, os armazéns, os compradores e os caminhos do Alto Paranaíba. Isso vira negócio mais rápido e mais seguro para você.</p>
+    </div>
+    <div class="porque__itens">
+      <div class="item revelar"><h3>Do lado do produtor</h3><p>Nosso trabalho é achar o melhor negócio para você, e não empurrar o primeiro que aparece.</p></div>
+      <div class="item revelar"><h3>Tudo por escrito</h3><p>Preço, prazo, frete e forma de pagamento combinados antes de carregar.</p></div>
+      <div class="item revelar"><h3>Rede de compradores</h3><p>Cerealistas, cooperativas, indústrias, fábricas de ração e exportadoras, da região e de fora.</p></div>
+      <div class="item revelar"><h3>Atendimento de gente</h3><p>Você fala direto com o corretor, pelo WhatsApp ou na porteira.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ FAZER NEGÓCIO ============ -->
+<section class="secao secao--verde" id="negocio">
+  <div class="negocio">
+    <div class="negocio__texto revelar">
+      <p class="rotulo">Fazer negócio</p>
+      <h2>Negocie pela plataforma Rota.</h2>
+      <p>Oferte seu lote ou peça o grão que precisa em 30 segundos. Seu pedido entra direto na mesa de negócios da Rota e volta com proposta.</p>
+      <ul class="contatos" id="contatos"></ul>
+    </div>
+    <form class="form revelar" id="form-negocio" novalidate>
+      <fieldset class="form__tipo">
+        <legend>Você quer</legend>
+        <label><input type="radio" name="tipo" value="vender" checked><span>Vender</span></label>
+        <label><input type="radio" name="tipo" value="comprar"><span>Comprar</span></label>
+      </fieldset>
+      <div class="form__dupla">
+        <label class="campo"><span>Seu nome</span><input name="nome" required autocomplete="name" placeholder="Como podemos te chamar"></label>
+        <label class="campo"><span>Seu WhatsApp</span><input name="fone" autocomplete="tel" inputmode="tel" placeholder="(34) 9 ...."></label>
+      </div>
+      <div class="form__dupla">
+        <label class="campo"><span>Produto</span>
+          <select name="produto">
+            <option>Milho</option><option>Soja</option><option>Sorgo</option><option>Trigo</option><option>Outro</option>
+          </select>
+        </label>
+        <label class="campo"><span>Quantidade</span><input name="qtd" placeholder="Ex.: 2.000 sacas"></label>
+      </div>
+      <div class="form__dupla">
+        <label class="campo"><span>Cidade / fazenda</span><input name="local" placeholder="Ex.: Coromandel"></label>
+        <label class="campo"><span>Quando</span>
+          <select name="quando"><option>Disponível agora (físico)</option><option>Próximos 30 dias</option><option>Safra que vem (futuro)</option><option>Só quero cotação</option></select>
+        </label>
+      </div>
+      <label class="campo"><span>Algo mais? <small>(opcional)</small></span><textarea name="obs" rows="3" placeholder="Umidade, qualidade, local de entrega..."></textarea></label>
+      <button class="botao botao--ouro" type="submit">Enviar pelo WhatsApp</button>
+      <p class="form__aviso" id="form-aviso" hidden></p>
+    </form>
+  </div>
+</section>
+
+</main>
+
+<footer class="rodape">
+  <div class="rodape__in">
+    <div>
+      <svg class="rodape__logo" viewBox="0 0 330 130" role="img" aria-label="Rota Agro Corretora">
+<g class="lg-espiga">
+  <g fill="#f2c230"><rect x="31.9" y="10.0" width="7.2" height="6.6" rx="2.6"/><rect x="40.9" y="10.0" width="7.2" height="6.6" rx="2.6"/><rect x="29.2" y="18.2" width="7.2" height="6.6" rx="2.6"/><rect x="36.4" y="18.2" width="7.2" height="6.6" rx="2.6"/><rect x="43.6" y="18.2" width="7.2" height="6.6" rx="2.6"/><rect x="28.4" y="26.4" width="7.2" height="6.6" rx="2.6"/><rect x="36.4" y="26.4" width="7.2" height="6.6" rx="2.6"/><rect x="44.4" y="26.4" width="7.2" height="6.6" rx="2.6"/><rect x="27.9" y="34.6" width="7.2" height="6.6" rx="2.6"/><rect x="36.4" y="34.6" width="7.2" height="6.6" rx="2.6"/><rect x="44.9" y="34.6" width="7.2" height="6.6" rx="2.6"/><rect x="27.7" y="42.8" width="7.2" height="6.6" rx="2.6"/><rect x="36.4" y="42.8" width="7.2" height="6.6" rx="2.6"/><rect x="45.1" y="42.8" width="7.2" height="6.6" rx="2.6"/><rect x="27.9" y="51.0" width="7.2" height="6.6" rx="2.6"/><rect x="36.4" y="51.0" width="7.2" height="6.6" rx="2.6"/><rect x="44.9" y="51.0" width="7.2" height="6.6" rx="2.6"/><rect x="28.5" y="59.2" width="7.2" height="6.6" rx="2.6"/><rect x="36.4" y="59.2" width="7.2" height="6.6" rx="2.6"/><rect x="44.3" y="59.2" width="7.2" height="6.6" rx="2.6"/><rect x="29.4" y="67.4" width="7.2" height="6.6" rx="2.6"/><rect x="36.4" y="67.4" width="7.2" height="6.6" rx="2.6"/><rect x="43.4" y="67.4" width="7.2" height="6.6" rx="2.6"/><rect x="32.1" y="75.6" width="7.2" height="6.6" rx="2.6"/><rect x="40.7" y="75.6" width="7.2" height="6.6" rx="2.6"/><rect x="33.5" y="83.8" width="7.2" height="6.6" rx="2.6"/><rect x="39.3" y="83.8" width="7.2" height="6.6" rx="2.6"/><rect x="32.9" y="92.0" width="7.2" height="6.6" rx="2.6"/><rect x="39.9" y="92.0" width="7.2" height="6.6" rx="2.6"/></g>
+  <path d="M38 112 C18 98 8 70 14 40 C22 62 30 80 40 96Z" fill="#3f9142"/>
+  <path d="M42 112 C62 98 72 70 66 40 C58 62 50 80 40 96Z" fill="#2f7a34"/>
+  <path d="M40 112 L40 124" stroke="#2f7a34" stroke-width="5" stroke-linecap="round"/>
+</g>
+<text x="86" y="66" font-family="Manrope,Arial Black,sans-serif" font-weight="800" font-size="62" letter-spacing="-1" fill="#fff">ROTA</text>
+<rect x="88" y="74" width="232" height="4" rx="2" fill="#2f7a34"/>
+<text x="88" y="100" font-family="Manrope,Arial,sans-serif" font-weight="800" font-size="21" letter-spacing="1.2" fill="#fff">AGRO CORRETORA</text>
+<text x="88" y="121" font-family="Manrope,Arial,sans-serif" font-weight="700" font-style="italic" font-size="15" fill="#4fae4a">Solução em Agronegócio!</text>
+</svg>
+      <p>Solução em agronegócio. Comércio de grãos, mercado físico e futuro.<br><span id="rodape-cidade">Coromandel – MG</span></p>
+    </div>
+    <p class="rodape__nota"><span id="credito"></span><a class="rodape__painel" href="admin.html">Área da equipe</a><br>As cotações do site são referência e não garantem preço de fechamento.<br>© <span id="ano"></span> Rota Agro Corretora</p>
+  </div>
+</footer>
+
+<a class="zap-flutuante js-zap" href="#negocio" aria-label="Falar no WhatsApp">
+  <svg viewBox="0 0 32 32" aria-hidden="true"><path fill="currentColor" d="M16 3a13 13 0 0 0-11.2 19.6L3 29l6.6-1.7A13 13 0 1 0 16 3Zm0 23.6c-2 0-4-.6-5.7-1.6l-.4-.2-3.9 1 1-3.8-.3-.4A10.6 10.6 0 1 1 16 26.6Zm5.8-7.9c-.3-.2-1.9-1-2.2-1-.3-.1-.5-.2-.7.1l-1 1.3c-.2.2-.4.2-.7.1a8.7 8.7 0 0 1-4.3-3.8c-.3-.6.3-.5.9-1.7.1-.2 0-.4 0-.6l-1-2.4c-.3-.6-.5-.5-.7-.5h-.6a1.2 1.2 0 0 0-.9.4 3.7 3.7 0 0 0-1.1 2.7 6.4 6.4 0 0 0 1.3 3.4 14.6 14.6 0 0 0 5.6 5c2.1.9 2.9 1 4 .8a3.4 3.4 0 0 0 2.2-1.6 2.8 2.8 0 0 0 .2-1.6c-.1-.2-.3-.3-.7-.5Z"/></svg>
+</a>
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
+<script src="dados.js?v=6"></script>
+
+<script src="site.js?v=8"></script>
+<script src="mercado.js?v=4"></script>
+</body>
+</html>

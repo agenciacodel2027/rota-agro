@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Painel · Rota Agro Corretora</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="icon" href="img/logo.png">
+<link rel="stylesheet" href="admin.css?v=4">
+</head>
+<body>
+
+<div class="trava" id="trava" hidden>
+  <form class="trava__caixa" id="trava-form">
+    <img src="img/logo.png" alt="" width="72" height="72">
+    <h1>Painel da Rota</h1>
+    <p id="trava-txt">Digite a senha do painel.</p>
+    <input type="password" id="trava-senha" autocomplete="current-password" placeholder="Senha">
+    <button class="bt bt--ouro" type="submit">Entrar</button>
+    <p class="erro" id="trava-erro" hidden>Senha errada.</p>
+  </form>
+</div>
+
+<aside class="lado">
+  <a class="lado__marca" href="index.html" target="_blank" title="Abrir o site">
+    <img src="img/logo.png" alt="" width="40" height="40"><span>Rota<b>Painel</b></span>
+  </a>
+  <nav class="abas" id="abas">
+    <button data-aba="hoje" class="ativa"><i>◎</i>Hoje</button>
+    <button data-aba="contratos"><i>▤</i>Contratos</button>
+    <button data-aba="clientes"><i>☺</i>Clientes</button>
+    <button data-aba="lotes"><i>⚑</i>Oportunidades</button>
+    <button data-aba="cotacoes"><i>$</i>Cotações</button>
+    <button data-aba="redes"><i>✦</i>Redes sociais</button>
+    <button data-aba="pedidos"><i>✉</i>Pedidos do site</button>
+    <button data-aba="config"><i>⚙</i>Site e cópias</button>
+  </nav>
+  <a class="lado__site" href="index.html" target="_blank">Ver o site ↗</a>
+</aside>
+
+<main class="conteudo">
+
+  <!-- ================= HOJE ================= -->
+  <section class="aba" id="aba-hoje">
+    <header class="cab"><div><p class="cab__data" id="hoje-data"></p><h1>Bom dia, equipe Rota</h1></div></header>
+    <div class="numeros" id="hoje-numeros"></div>
+    <div class="duas">
+      <div class="painel"><h2>Precisa de atenção</h2><ul class="alertas" id="hoje-alertas"></ul></div>
+      <div class="painel"><h2>Volume por grão <small>(contratos ativos)</small></h2><div id="hoje-graos"></div></div>
+    </div>
+  </section>
+
+  <!-- ================= CONTRATOS ================= -->
+  <section class="aba" id="aba-contratos" hidden>
+    <header class="cab"><h1>Contratos</h1><button class="bt bt--ouro" id="ct-novo">+ Novo contrato</button></header>
+    <div class="filtros" id="ct-filtros"></div>
+    <div class="lista" id="ct-lista"></div>
+  </section>
+
+  <!-- ================= CLIENTES ================= -->
+  <section class="aba" id="aba-clientes" hidden>
+    <header class="cab"><h1>Clientes</h1><button class="bt bt--ouro" id="cl-novo">+ Novo cliente</button></header>
+    <div class="filtros"><input class="busca" id="cl-busca" placeholder="Buscar por nome, cidade ou grão"><span id="cl-filtros"></span></div>
+    <div class="funil" id="cl-funil"></div>
+  </section>
+
+  <!-- ================= OPORTUNIDADES ================= -->
+  <section class="aba" id="aba-lotes" hidden>
+    <header class="cab"><div><h1>Oportunidades</h1><p class="sub">O que estiver "No ar" aparece no site, em "Alerta de Rota". Fechado aparece com o carimbo NEGÓCIO FECHADO.</p></div><button class="bt bt--ouro" id="lt-novo">+ Nova oportunidade</button></header>
+    <div class="lista" id="lt-lista"></div>
+  </section>
+
+  <!-- ================= COTAÇÕES ================= -->
+  <section class="aba" id="aba-cotacoes" hidden>
+    <header class="cab"><div><h1>Cotações do dia</h1><p class="sub">Escreva o preço do jeito que quer que apareça (ex.: R$ 62,50). Em branco = "sob consulta".</p></div></header>
+    <div class="painel">
+      <div class="cot" id="cot-tabela"></div>
+      <div class="linha-bt"><button class="bt" id="cot-mais">+ Linha</button><button class="bt" id="cot-praca">+ Cidade (praça)</button><button class="bt bt--ouro" id="cot-salvar">Salvar e publicar cotações</button></div>
+      <p class="sub" id="cot-info"></p>
+    </div>
+  </section>
+
+  <!-- ================= REDES ================= -->
+  <section class="aba" id="aba-redes" hidden>
+    <header class="cab"><div><h1>Robô de postagem</h1><p class="sub">Publicou no site, o robô monta a arte e a legenda. Com as redes ligadas, posta sozinho no Instagram e no Facebook.</p></div></header>
+    <p class="aviso-robo" id="aviso-robo" hidden></p>
+    <div class="redes">
+      <div class="painel">
+        <label class="campo"><span>O que postar</span><select id="post-escolha"></select></label>
+        <canvas id="post-tela" width="1080" height="1350"></canvas>
+      </div>
+      <div class="painel">
+        <label class="campo"><span>Legenda</span><textarea id="post-legenda" rows="12"></textarea></label>
+        <div class="linha-bt">
+          <button class="bt bt--ouro" id="post-publicar">Publicar nas redes</button>
+          <button class="bt" id="post-copiar">Copiar legenda</button>
+          <button class="bt" id="post-baixar">Baixar arte</button>
+          <button class="bt bt--leve" id="post-outra">Outra legenda</button>
+        </div>
+        <h2 class="mt">Ligar Instagram e Facebook</h2>
+        <p class="sub" id="meta-status">Ainda não ligado. Sem ligar, o botão "Publicar" abre o Instagram com a arte e a legenda copiada.</p>
+        <div class="grade" style="margin-top:12px">
+          <label class="campo"><span>ID da conta do Instagram</span><input id="meta-ig" autocomplete="off" inputmode="numeric"></label>
+          <label class="campo"><span>ID da página do Facebook</span><input id="meta-fb" autocomplete="off" inputmode="numeric" placeholder="opcional"></label>
+        </div>
+        <label class="campo"><span>Chave da Meta</span><input id="meta-chave" type="password" autocomplete="off"></label>
+        <label class="check"><input type="checkbox" id="meta-auto" checked> Postar sozinho quando publicar cotação, oportunidade ou negócio fechado</label>
+        <div class="linha-bt"><button class="bt bt--ouro" id="meta-ligar">Ligar as redes</button><button class="bt bt--leve" id="meta-desligar">Desligar</button></div>
+        <p class="sub">Para postar sozinho, o site também precisa estar ligado ao GitHub (aba "Site e cópias"): é lá que a arte fica guardada para a Meta buscar.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= PEDIDOS ================= -->
+  <section class="aba" id="aba-pedidos" hidden>
+    <header class="cab"><div><h1>Pedidos do site</h1><p class="sub">Quando um cliente oferta ou pede grão pelo site, a mensagem chega no WhatsApp com o código ROTA. Copie a mensagem inteira e cole aqui: o painel cria o cliente e a oportunidade sozinho.</p></div></header>
+    <div class="painel">
+      <label class="campo"><span>Cole aqui a mensagem do WhatsApp</span><textarea id="ped-texto" rows="8" placeholder="Olá! Sou ... #ROTA"></textarea></label>
+      <div class="linha-bt"><button class="bt bt--ouro" id="ped-ler">Ler pedido</button></div>
+      <div id="ped-resultado"></div>
+    </div>
+    <div class="painel mt"><h2>Últimos pedidos</h2><div class="lista" id="ped-lista"></div></div>
+  </section>
+
+  <!-- ================= CONFIG ================= -->
+  <section class="aba" id="aba-config" hidden>
+    <header class="cab"><h1>Site e cópias</h1></header>
+    <div class="duas">
+      <div class="painel">
+        <h2>Site no ar</h2>
+        <p class="sub">Liga o painel ao site no GitHub. Cotações e oportunidades vão para o site sozinhas. Clientes e contratos <b>nunca</b> vão para o site.</p>
+        <label class="campo"><span>Usuário do GitHub</span><input id="gh-dono" autocomplete="off"></label>
+        <label class="campo"><span>Nome do site (repositório)</span><input id="gh-repo" autocomplete="off" placeholder="rota-agro"></label>
+        <label class="campo"><span>Chave do GitHub</span><input id="gh-chave" type="password" autocomplete="off"></label>
+        <div class="linha-bt"><button class="bt bt--ouro" id="gh-ligar">Ligar</button><button class="bt" id="gh-publicar">Publicar agora</button><button class="bt bt--leve" id="gh-desligar">Desligar</button></div>
+        <p class="sub" id="gh-status">Ainda não ligado. Sem ligar, as mudanças valem só neste aparelho.</p>
+      </div>
+      <div class="painel">
+        <h2>Cópia de segurança</h2>
+        <p class="sub">Clientes e contratos ficam guardados neste aparelho. Baixe uma cópia toda semana, e use-a para levar os dados para outro computador.</p>
+        <div class="linha-bt"><button class="bt bt--ouro" id="bk-baixar">Baixar cópia</button><label class="bt">Restaurar cópia<input type="file" id="bk-restaurar" accept=".json" hidden></label></div>
+        <h2 class="mt">Senha do painel</h2>
+        <label class="campo"><span>Nova senha (em branco = sem senha)</span><input id="senha-nova" type="password" autocomplete="new-password"></label>
+        <button class="bt" id="senha-salvar">Salvar senha</button>
+        <h2 class="mt">Demonstração</h2>
+        <p class="sub">Preenche o painel com exemplos (marcados como EXEMPLO) para mostrar como funciona.</p>
+        <div class="linha-bt"><button class="bt" id="demo-carregar">Carregar exemplos</button><button class="bt bt--leve" id="demo-apagar">Apagar exemplos</button></div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<!-- ================= JANELA (formulários) ================= -->
+<dialog class="janela" id="janela">
+  <form method="dialog" class="janela__form" id="janela-form">
+    <header><h2 id="janela-titulo"></h2><button type="button" class="x" id="janela-fechar" aria-label="Fechar">×</button></header>
+    <div class="janela__corpo" id="janela-corpo"></div>
+    <footer id="janela-pe"></footer>
+  </form>
+</dialog>
+
+<div class="toast" id="toast" hidden></div>
+
+<script src="dados.js?v=4"></script>
+<script src="admin.js?v=4"></script>
+</body>
+</html>

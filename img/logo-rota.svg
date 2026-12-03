@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" class="x" viewBox="0 0 330 130" role="img" aria-label="Rota Agro Corretora">
+<g class="lg-espiga">
+  <g fill="#f2c230"><rect x="31.9" y="10.0" width="7.2" height="6.6" rx="2.6"/><rect x="40.9" y="10.0" width="7.2" height="6.6" rx="2.6"/><rect x="29.2" y="18.2" width="7.2" height="6.6" rx="2.6"/><rect x="36.4" y="18.2" width="7.2" height="6.6" rx="2.6"/><rect x="43.6" y="18.2" width="7.2" height="6.6" rx="2.6"/><rect x="28.4" y="26.4" width="7.2" height="6.6" rx="2.6"/><rect x="36.4" y="26.4" width="7.2" height="6.6" rx="2.6"/><rect x="44.4" y="26.4" width="7.2" height="6.6" rx="2.6"/><rect x="27.9" y="34.6" width="7.2" height="6.6" rx="2.6"/><rect x="36.4" y="34.6" width="7.2" height="6.6" rx="2.6"/><rect x="44.9" y="34.6" width="7.2" height="6.6" rx="2.6"/><rect x="27.7" y="42.8" width="7.2" height="6.6" rx="2.6"/><rect x="36.4" y="42.8" width="7.2" height="6.6" rx="2.6"/><rect x="45.1" y="42.8" width="7.2" height="6.6" rx="2.6"/><rect x="27.9" y="51.0" width="7.2" height="6.6" rx="2.6"/><rect x="36.4" y="51.0" width="7.2" height="6.6" rx="2.6"/><rect x="44.9" y="51.0" width="7.2" height="6.6" rx="2.6"/><rect x="28.5" y="59.2" width="7.2" height="6.6" rx="2.6"/><rect x="36.4" y="59.2" width="7.2" height="6.6" rx="2.6"/><rect x="44.3" y="59.2" width="7.2" height="6.6" rx="2.6"/><rect x="29.4" y="67.4" width="7.2" height="6.6" rx="2.6"/><rect x="36.4" y="67.4" width="7.2" height="6.6" rx="2.6"/><rect x="43.4" y="67.4" width="7.2" height="6.6" rx="2.6"/><rect x="32.1" y="75.6" width="7.2" height="6.6" rx="2.6"/><rect x="40.7" y="75.6" width="7.2" height="6.6" rx="2.6"/><rect x="33.5" y="83.8" width="7.2" height="6.6" rx="2.6"/><rect x="39.3" y="83.8" width="7.2" height="6.6" rx="2.6"/><rect x="32.9" y="92.0" width="7.2" height="6.6" rx="2.6"/><rect x="39.9" y="92.0" width="7.2" height="6.6" rx="2.6"/></g>
+  <path d="M38 112 C18 98 8 70 14 40 C22 62 30 80 40 96Z" fill="#3f9142"/>
+  <path d="M42 112 C62 98 72 70 66 40 C58 62 50 80 40 96Z" fill="#2f7a34"/>
+  <path d="M40 112 L40 124" stroke="#2f7a34" stroke-width="5" stroke-linecap="round"/>
+</g>
+<text x="86" y="66" font-family="Manrope,Arial Black,sans-serif" font-weight="800" font-size="62" letter-spacing="-1" fill="#fff">ROTA</text>
+<rect x="88" y="74" width="232" height="4" rx="2" fill="#2f7a34"/>
+<text x="88" y="100" font-family="Manrope,Arial,sans-serif" font-weight="800" font-size="21" letter-spacing="1.2" fill="#fff">AGRO CORRETORA</text>
+<text x="88" y="121" font-family="Manrope,Arial,sans-serif" font-weight="700" font-style="italic" font-size="15" fill="#4fae4a">Solução em Agronegócio!</text>
+</svg>
