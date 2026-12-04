@@ -138,7 +138,7 @@
       el.onclick = async () => { if (!b.f) return J.close(); el.disabled = true; try { if ((await b.f()) !== false) J.close(); } catch (e) { alert(e.message); } el.disabled = false; }; pe.appendChild(el); });
     J.showModal();
   }
-  const ler = () => { const o = {}; $$("#janela-corpo [name]").forEach((el) => (o[el.name] = el.value.trim())); return o; };
+  const ler = () => { const o = {}; $$("#janela-corpo [name]").forEach((el) => (o[el.name] = el.type === "checkbox" ? (el.checked ? el.value : "") : el.value.trim())); return o; };
   const campo = (rot, html) => '<label class="campo"><span>' + rot + "</span>" + html + "</label>";
   const opcoes = (lista, val) => lista.map((x) => { const [v, t] = Array.isArray(x) ? x : [x, x]; return '<option value="' + esc(v) + '"' + (String(v) === String(val) ? " selected" : "") + ">" + esc(t) + "</option>"; }).join("");
   const nomeDe = (id) => (PERFIS.find((p) => p.id === id) || {}).nome || "Cliente";
@@ -253,7 +253,7 @@
     const linhas = [
       ["Protocolo", prot], ["Tipo", tipo], ["Situação", sit],
       ["Registrado em", dataHora((p || o).criado_em)], ["Última atualização", dataHora((p || o).atualizado_em || (p || o).criado_em)],
-      ["Operação", (o.lado === "venda" ? "Venda" : "Compra") + " de " + o.produto + " · " + (o.modalidade === "futuro" ? "mercado futuro, entrega " + (o.entrega || "") : "mercado físico, " + (o.entrega || "imediata"))],
+      ["Operação", (o.lado === "venda" ? "Venda" : "Compra") + " de " + o.produto + " · " + (o.modalidade === "futuro" ? "mercado futuro, entrega " + (o.entrega || "") : o.modalidade === "barter" ? "troca de grão por insumo" + (o.insumo ? " (" + o.insumo + ")" : "") : "mercado físico, " + (o.entrega || "imediata"))],
       ["Quantidade", sc(sacas)], ["Preço por saca", preco ? real(preco) : "a combinar"], ["Valor total", preco ? real(preco * sacas) : "a combinar"],
       ["Local", o.cidade + " · " + (o.frete === "CIF" ? "CIF (entregue no destino)" : "FOB (retira no local)")],
       ["Cliente", EU.equipe ? (p ? nomeDe(p.autor) : o.da_rota ? "Rota Agro Corretora" : nomeDe(o.autor)) : EU.nome],
@@ -272,6 +272,7 @@
     w.document.close();
   }
 
+  const MOD = (o) => o.modalidade === "futuro" ? "Futuro · " + (o.entrega || "") : o.modalidade === "barter" ? "Troca por insumo" + (o.entrega ? " · " + o.entrega : "") : "Físico · " + (o.entrega || "Imediata");
   function cartaoOferta(o, modo) {
     const ref = o.preco ? referencia(o.produto) : null;
     const dif = ref ? o.preco - ref.valor : null;
@@ -282,8 +283,8 @@
     el.className = "oferta oferta--" + o.lado + (o.situacao === "fechada" ? " oferta--fechada" : "");
     el.innerHTML =
       '<header><span class="lado">' + (o.lado === "venda" ? "Vende" : "Compra") + "</span>" +
-      '<span class="modal">' + (o.modalidade === "futuro" ? "Futuro · " + esc(o.entrega) : "Físico · " + esc(o.entrega || "Imediata")) + "</span>" +
-      '<span class="prot">' + protOf(o) + "</span>" + (o.exemplo ? '<span class="tag">exemplo</span>' : "") + (o.situacao !== "aberta" ? '<span class="tag tag--' + o.situacao + '">' + SIT_OF[o.situacao] + "</span>" : "") + "</header>" +
+      '<span class="modal' + (o.modalidade === "barter" ? " modal--barter" : "") + '">' + esc(MOD(o)) + "</span>" +
+      '<span class="prot">' + protOf(o) + "</span>" + (["aberta", "fechada"].includes(o.situacao) ? '<span class="selo-rota" title="A equipe da Rota conferiu o cadastro e a oferta antes de soltar na mesa">✔ Conferida pela Rota</span>' : "") + (o.exemplo ? '<span class="tag">exemplo</span>' : "") + (o.situacao !== "aberta" ? '<span class="tag tag--' + o.situacao + '">' + SIT_OF[o.situacao] + "</span>" : "") + "</header>" +
       '<h3><span>' + esc(o.produto) + "</span> " + sc(o.sacas) + "</h3>" +
       '<p class="preco">' + (o.preco ? real(o.preco) + "<small>/saca</small>" : "Preço a combinar") + "</p>" +
       (ref ? '<p class="ref">' + esc(ref.rot) + " " + real(ref.valor) + ' · <b class="' + (dif >= 0 ? "acima" : "abaixo") + '">' + real(Math.abs(dif)) + (dif >= 0 ? " acima" : " abaixo") + "</b></p>" : "") +
@@ -329,13 +330,15 @@
       (EU.equipe ? resumo("Comissão na mesa", real(abertas.reduce((t, o) => t + comissaoDe(num(o.sacas) || 0, o.preco || 0), 0)), comissaoTxt()) : "") +
       resumo("Dólar", m.dolar ? "R$ " + fmt(m.dolar.valor, 3) : "—", m.dolar ? (m.dolar.var >= 0 ? "▲ " : "▼ ") + fmt(Math.abs(m.dolar.var), 2) + "% hoje" : "");
     alertasBatidos();
+    seuCorretor();
+    const s24 = $("#ola"); if (s24 && !$("#mesa-24h")) s24.insertAdjacentHTML("afterend", '<p class="mesa-24h" id="mesa-24h"><i></i>Mesa aberta 24 horas · ofertas conferidas pela Rota em horário comercial</p>');
 
     const fb = (k, v, t) => '<button type="button" class="chip' + (filtro[k] === v ? " ativo" : "") + '" data-k="' + k + '" data-v="' + v + '">' + t + "</button>";
     const cidades = [...new Set(abertas.map((o) => o.cidade))].sort();
     $("#mesa-filtros").innerHTML =
       '<div class="grupo">' + fb("lado", "", "Tudo") + fb("lado", "venda", "Vendendo") + fb("lado", "compra", "Comprando") + "</div>" +
       '<div class="grupo">' + fb("produto", "", "Todos os grãos") + GRAOS.filter((g) => abertas.some((o) => o.produto === g)).map((g) => fb("produto", g, g)).join("") + "</div>" +
-      '<div class="grupo">' + fb("modalidade", "", "Físico e futuro") + fb("modalidade", "fisico", "Físico") + fb("modalidade", "futuro", "Futuro") + "</div>" +
+      '<div class="grupo">' + fb("modalidade", "", "Todos os mercados") + fb("modalidade", "fisico", "Físico") + fb("modalidade", "futuro", "Futuro") + fb("modalidade", "barter", "Troca por insumo") + "</div>" +
       '<div class="grupo"><select id="f-cidade" aria-label="Cidade"><option value="">Todas as cidades</option>' + opcoes(cidades, filtro.cidade) + "</select></div>";
     $$("#mesa-filtros .chip").forEach((b) => (b.onclick = () => { filtro[b.dataset.k] = b.dataset.v; telaMesa(); }));
     $("#f-cidade").onchange = (e) => { filtro.cidade = e.target.value; telaMesa(); };
@@ -352,6 +355,55 @@
     }
     telaReal();
     ligarNovaOferta();
+  }
+
+  // ---------------------------------------------------------------
+  //  CONFIANÇA: rosto de quem opera, como a Rota protege o negócio
+  // ---------------------------------------------------------------
+  function seuCorretor() {
+    let box = $("#mesa-corretor");
+    if (!box) { box = document.createElement("div"); box.id = "mesa-corretor"; $("#mesa-resumo").after(box); }
+    if (EU.equipe) { box.innerHTML = ""; return; }
+    const e = (R.equipe || [])[0] || {};
+    const zap = String(e.whatsapp || R.whatsapp || "").replace(/\D/g, "");
+    box.className = "corretor";
+    box.innerHTML = (e.foto ? '<img src="' + esc(e.foto) + '" alt="" width="64" height="64">' : "") +
+      '<div class="corretor__txt"><p class="rotulo">Seu corretor</p><b>' + esc(e.nome || "Equipe Rota") + "</b><span>" + esc(e.cargo || "") + " · Rota Agro Corretora · " + esc(R.cidade || "") + "</span>" +
+      '<ul class="corretor__garantias"><li>Toda oferta passa pela conferência da Rota antes de ir para a mesa</li><li>Cadastro de quem compra e de quem vende conferido (CPF/CNPJ e inscrição)</li><li>Contrato com número, protocolo e assinatura das partes</li><li>A Rota acompanha a carga, o peso e o pagamento até o fim</li></ul></div>' +
+      (zap ? '<a class="bt bt--ouro" target="_blank" rel="noopener" href="https://wa.me/55' + zap + "?text=" + encodeURIComponent("Olá, " + String(e.nome || "").split(" ")[0] + "! Sou " + EU.nome + ", cliente da Plataforma Rota.") + '">Falar comigo no WhatsApp</a>' : "");
+  }
+
+  // Onde vender melhor: preço do comprador menos o frete até lá (estimativa ajustável)
+  const DIST = (a, b) => { const r = Math.PI / 180, dLa = (b.lat - a.lat) * r, dLo = (b.lng - a.lng) * r; const h = Math.sin(dLa / 2) ** 2 + Math.cos(a.lat * r) * Math.cos(b.lat * r) * Math.sin(dLo / 2) ** 2; return 6371 * 2 * Math.asin(Math.sqrt(h)) * 1.25; };
+  const FKEY = "rota_frete_tkm";
+  function ondeVender(box) {
+    const M = (window.ROTA_MERCADO || {}).mesa || {};
+    const todos = [].concat(M.soja || [], M.milho || [], M.trigo || []).filter((x) => x.lat);
+    if (!todos.length) { box.innerHTML = ""; return; }
+    const cids = (R.atuacao || []);
+    const st = ondeVender.st = ondeVender.st || { cidade: (cids.find((c) => c.cidade === EU.cidade) || cids.find((c) => c.sede) || cids[0] || {}).cidade, produto: "Soja", tkm: num(localStorage.getItem(FKEY)) || 0.20 };
+    const orig = cids.find((c) => c.cidade === st.cidade) || cids[0];
+    const kgSaca = 60;
+    const lista = todos.filter((x) => x.produto === st.produto).map((x) => {
+      const km = Math.round(DIST(orig, x)); const frete = km * st.tkm * kgSaca / 1000;
+      return Object.assign({}, x, { km, frete, liquido: x.valor - frete });
+    }).sort((a, b) => b.liquido - a.liquido).slice(0, 8);
+    box.innerHTML = '<h3>Onde vender melhor</h3><p class="sub">O preço que cada comprador paga hoje menos o frete da sua cidade até ele: é o que sobra por saca. O frete é uma estimativa; ajuste com o valor que você paga.</p>' +
+      '<div class="onde__f"><label>Saindo de<select id="ov-cid">' + opcoes(cids.map((c) => c.cidade), st.cidade) + '</select></label><label>Grão<select id="ov-pro">' + opcoes(["Soja", "Milho", "Trigo"].filter((p) => todos.some((x) => x.produto === p)), st.produto) + '</select></label><label>Frete (R$ por tonelada por km)<input id="ov-tkm" inputmode="decimal" value="' + fmt(st.tkm, 2) + '"></label></div>' +
+      '<table class="onde"><thead><tr><th>Comprador</th><th>Distância</th><th>Preço</th><th>Frete/sc</th><th>Sobra por saca</th></tr></thead><tbody>' +
+      lista.map((x, i) => '<tr' + (i === 0 ? ' class="onde__top"' : "") + "><td><b>" + esc(x.praca.replace(/\/[A-Z]{2}$/, "")) + "</b><small>" + esc(x.comprador || "") + " · " + esc(x.entrega) + "</small></td><td>" + x.km.toLocaleString("pt-BR") + " km</td><td>" + real(x.valor) + "</td><td>− " + real(x.frete) + "</td><td><b>" + real(x.liquido) + "</b></td></tr>").join("") +
+      '</tbody></table><p class="miudo">Distância em linha reta + 25% (aproximação da estrada). Preços de ' + esc((lista[0] || {}).data || "") + ", fonte Notícias Agrícolas. A Rota busca comprador mais perto que pague melhor que isso: coloque sua oferta na mesa.</p>" +
+      '<div class="onde__bts"><button type="button" class="bt bt--ouro" id="ov-ofertar">Quero que a Rota venda meu grão</button><button type="button" class="bt bt--leve" id="ov-frete">Pedir cotação de frete</button></div>';
+    $("#ov-cid", box).onchange = (e) => { st.cidade = e.target.value; ondeVender(box); };
+    $("#ov-pro", box).onchange = (e) => { st.produto = e.target.value; ondeVender(box); };
+    $("#ov-tkm", box).onchange = (e) => { const v = num(e.target.value); if (v != null) { st.tkm = v; localStorage.setItem(FKEY, String(v)); } ondeVender(box); };
+    $("#ov-frete", box).onclick = () => {
+      const sc = prompt("Quantas sacas para transportar?"); if (!sc) return;
+      const dest = (lista[0] || {}).praca || "";
+      const destino = prompt("Levar para onde?", dest) || dest;
+      window.open(linkZap("Olá! Quero cotação de frete pela Plataforma Rota: " + sc + " sacas de " + st.produto + ", saindo de " + st.cidade + " para " + destino + ". Cliente: " + EU.nome + "."), "_blank");
+    };
+    $("#ov-ofertar", box).onclick = () => formOferta({ lado: "venda", produto: st.produto, modalidade: "fisico", entrega: "Imediata", cidade: st.cidade, frete: "FOB", _novo: true });
   }
 
   // ---------------------------------------------------------------
@@ -456,7 +508,7 @@
       const bts = EU.equipe ? '<button type="button" class="bt bt--leve" data-of="' + o.id + '" data-acao="editar">Editar</button>'
         : meu ? "" : (o.preco ? '<button type="button" class="bt bt--ouro" data-of="' + o.id + '" data-acao="preco">' + (o.lado === "venda" ? "Comprar no preço" : "Vender no preço") + "</button>" : "") +
           '<button type="button" class="bt bt--leve" data-of="' + o.id + '" data-acao="proposta">Fazer proposta</button>';
-      return '<div class="pm__item pm__item--' + o.lado + '"><p class="pm__lado">' + protOf(o) + " · " + (o.lado === "venda" ? "Vendendo" : "Comprando") + " · " + (o.modalidade === "futuro" ? "Futuro " + esc(o.entrega || "") : "Físico") + (o.exemplo ? " · exemplo" : "") + "</p>" +
+      return '<div class="pm__item pm__item--' + o.lado + '"><p class="pm__lado">' + protOf(o) + " · " + (o.lado === "venda" ? "Vendendo" : "Comprando") + " · " + esc(MOD(o)) + (o.exemplo ? " · exemplo" : "") + "</p>" +
         "<p class=\"pm__tit\"><b>" + esc(o.produto) + "</b> " + sc(o.sacas) + " <span>" + (o.preco ? real(o.preco) + "/sc" : "a combinar") + "</span></p>" +
         (ref ? '<p class="pm__ref">' + esc(ref.rot) + " " + real(ref.valor) + "</p>" : "") +
         '<p class="pm__dados">' + (o.frete === "CIF" ? "Entregue no destino (CIF)" : "Retira no local (FOB)") + (o.validade ? " · vale até " + dataBR(o.validade) : "") + "</p>" +
@@ -501,7 +553,9 @@
       '<div class="dupla">' + campo("Quantidade (sacas de 60 kg)", '<input name="sacas" inputmode="numeric" value="' + esc(o.sacas || "") + '" placeholder="Ex.: 2000">') +
       campo("Preço por saca (R$) <small>vazio = a combinar</small>", '<input name="preco" inputmode="decimal" value="' + esc(o.preco ? fmt(o.preco, 2) : "") + '" placeholder="Ex.: 62,50">') + "</div>" +
       '<p class="ref-form" id="ref-form"></p>' +
-      '<div class="dupla">' + campo("Mercado", '<select name="modalidade">' + opcoes([["fisico", "Físico (disponível)"], ["futuro", "Futuro (safra que vem)"]], o.modalidade) + "</select>") +
+      '<div class="barter-campos" id="barter-campos"' + (o.modalidade === "barter" ? "" : " hidden") + ">" + campo("Insumo que quer receber em troca", '<input name="insumo" value="' + esc(o.insumo || "") + '" placeholder="Ex.: 40 t de adubo 08-28-16, 120 sacos de semente de soja">') +
+      '<p class="miudo">Troca por insumo (barter): você paga o insumo com sacas da colheita. A Rota busca a revenda e calcula quantas sacas valem o insumo no preço do dia.</p></div>' +
+      '<div class="dupla">' + campo("Mercado", '<select name="modalidade">' + opcoes([["fisico", "Físico (disponível)"], ["futuro", "Futuro (safra que vem)"], ["barter", "Troca por insumo (barter)"]], o.modalidade) + "</select>") +
       campo("Entrega", '<input name="entrega" value="' + esc(o.entrega || "") + '" placeholder="Imediata, até 30 dias, Março/2027…">') + "</div>" +
       '<div class="dupla">' + campo("Cidade", '<select name="cidade">' + opcoes(listaCid, o.cidade) + '<option value="__outra">Outra cidade…</option></select>') +
       campo("Frete", '<select name="frete">' + opcoes([["FOB", "FOB (retira no local)"], ["CIF", "CIF (entregue no destino)"]], o.frete) + "</select>") + "</div>" +
@@ -512,7 +566,7 @@
         const f = ler();
         if (f.cidade === "__outra") { f.cidade = (prompt("Qual cidade?") || "").trim(); if (!f.cidade) return false; }
         const sacas = num(f.sacas); if (!sacas || sacas <= 0) { alert("Informe a quantidade de sacas."); return false; }
-        const dados = { lado: f.lado, produto: f.produto, sacas, preco: num(f.preco), modalidade: f.modalidade, entrega: f.entrega || (f.modalidade === "fisico" ? "Imediata" : ""), cidade: f.cidade, frete: f.frete, validade: f.validade || null, obs: f.obs };
+        const dados = { lado: f.lado, produto: f.produto, sacas, preco: num(f.preco), modalidade: f.modalidade, entrega: f.entrega || (f.modalidade === "fisico" ? "Imediata" : ""), cidade: f.cidade, frete: f.frete, validade: f.validade || null, obs: f.modalidade === "barter" && f.insumo ? "Troca por: " + f.insumo + (f.obs ? " · " + f.obs : "") : f.obs };
         if (!novo) { dados.id = o.id; if (!EU.equipe) dados.situacao = "analise"; }
         const gravada = await B.salvarOferta(dados);
         const pr = novo && gravada ? " Protocolo " + protOf(gravada) + "." : "";
@@ -521,6 +575,7 @@
       } }]);
     const atual = () => { const f = ler(), r = referencia(f.produto), p = num(f.preco); $("#ref-form").innerHTML = r ? "Referência de hoje: " + esc(r.rot) + " <b>" + real(r.valor) + "</b>" + (p ? " · sua oferta fica " + real(Math.abs(p - r.valor)) + (p >= r.valor ? " acima" : " abaixo") : "") : ""; };
     $$("#janela-corpo [name=produto], #janela-corpo [name=preco]").forEach((el) => (el.oninput = atual)); atual();
+    const sm = $("#janela-corpo [name=modalidade]"); if (sm) sm.onchange = () => { $("#barter-campos").hidden = sm.value !== "barter"; };
   }
 
   // ---------------------------------------------------------------
@@ -532,10 +587,12 @@
       '<p class="grande">' + esc(resumoOferta(o)) + "</p>" +
       campo("Quantas sacas?", '<input name="sacas" inputmode="numeric" value="' + esc(o.sacas) + '">') +
       campo("Recado para o corretor (opcional)", '<textarea name="obs" rows="2" placeholder="Quando busca, forma de pagamento…"></textarea>') +
-      '<p class="miudo">Você confirma o interesse no preço anunciado. O corretor da Rota fecha com a outra parte e te chama no WhatsApp para o contrato.</p>',
+      '<p class="miudo">Você confirma o interesse no preço anunciado. O corretor da Rota fecha com a outra parte e te chama no WhatsApp para o contrato.</p>' +
+      '<label class="aceite"><input type="checkbox" name="aceite" value="1"> Li e concordo: este é um compromisso de negócio registrado com protocolo. A Rota confere as partes e o contrato só vale com a assinatura de todos.</label>',
       [{ t: "Voltar", cls: "bt--leve" }, { t: "Confirmar no preço", cls: "bt--ouro", f: async () => {
         const f = ler(); const s = num(f.sacas); if (!s || s <= 0) { alert("Informe as sacas."); return false; }
-        await B.enviarProposta({ oferta_id: o.id, preco: o.preco, sacas: Math.min(s, num(o.sacas)), obs: f.obs, no_preco: true });
+        if (!f.aceite) { alert("Marque \"Li e concordo\" para confirmar."); return false; }
+        await B.enviarProposta({ oferta_id: o.id, preco: o.preco, sacas: Math.min(s, num(o.sacas)), obs: [f.obs, "Aceite digital em " + new Date().toLocaleString("pt-BR")].filter(Boolean).join(" · "), no_preco: true });
         avisar("Feito! O corretor da Rota já recebeu."); await carregar(); ir("propostas");
       } }]);
   }
@@ -554,6 +611,13 @@
   }
 
   let filtroProp = "abertas";
+  // linha do tempo: o cliente vê em que pé está o negócio, sem precisar perguntar
+  function linhaTempo(p) {
+    if (p.situacao === "recusada") return '<ol class="tempo"><li class="ok">Proposta enviada</li><li class="nao">Não aceita</li></ol>';
+    const passos = ["Proposta enviada", "Rota negociando", "Acordo fechado", "Contrato assinado", "Carga entregue", "Pagamento conferido"];
+    const ate = { enviada: 0, contraproposta: 1, aceita: 2, fechada: 3 }[p.situacao] || 0;
+    return '<ol class="tempo">' + passos.map((t, i) => '<li class="' + (i < ate ? "ok" : i === ate ? "agora" : "") + '">' + t + "</li>").join("") + "</ol>";
+  }
   function telaPropostas() {
     $("#prop-titulo").textContent = EU.equipe ? "Propostas dos clientes" : "Minhas propostas";
     const F = { abertas: "Em andamento", aceita: "Aceitas", fechada: "Fechadas", recusada: "Recusadas", todas: "Todas" };
@@ -567,6 +631,7 @@
       const el = document.createElement("div"); el.className = "item item--" + p.situacao;
       el.innerHTML = '<div class="item__corpo"><p class="item__prot">Protocolo ' + protPr(p) + '</p><div class="item__tit">' + esc(resumoOferta(o)) + ' <span class="tag tag--' + p.situacao + '">' + SIT_PR[p.situacao] + "</span>" + (p.no_preco ? '<span class="tag tag--rapida">no preço</span>' : "") + (p.exemplo ? '<span class="tag">exemplo</span>' : "") + "</div>" +
         '<div class="item__info">' + (EU.equipe ? "<b>" + esc(nomeDe(p.autor)) + "</b> · " : "") + "Proposta: <b>" + real(p.preco) + "</b>/sc · " + sc(p.sacas) + " · total " + real(p.preco * p.sacas) + " · " + quando(p.criado_em) + "</div>" +
+        linhaTempo(p) +
         (p.obs ? '<div class="item__obs">“' + esc(p.obs) + "”</div>" : "") +
         (p.contra_preco || p.resposta ? '<div class="item__resp">Rota: ' + (p.contra_preco ? "<b>" + real(p.contra_preco) + "/sc</b> " : "") + esc(p.resposta || "") + "</div>" : "") +
         '</div><div class="item__acoes"></div>';
@@ -674,13 +739,14 @@
     const m = window.ROTA_MERCADO || {};
     const ch = ((m.futuro || {}).chicago_agora || []);
     const al = JSON.parse(localStorage.getItem(AKEY()) || "[]");
-    extra.innerHTML =
+    extra.innerHTML = '<div class="ferr ferr--largo" id="onde-vender"></div>' +
       '<div class="ferr"><h3>Chicago em reais por saca</h3><p class="sub">Quanto o preço de Chicago dá em R$ por saca de 60 kg, no dólar de agora. É a paridade bruta: sem prêmio de porto, frete e impostos.</p><table class="conv">' +
       (ch.length && m.dolar ? ch.map((x) => "<tr><td>" + esc(x.produto) + "</td><td>US$ " + fmt(x.valor, 2) + "/bu</td><td><b>" + real(x.valor * m.dolar.valor * BU_POR_SACA[x.produto]) + "</b>/sc</td></tr>").join("") : '<tr><td colspan="3">Carregando…</td></tr>') +
       "</table>" + (m.dolar ? '<p class="miudo">Dólar usado: R$ ' + fmt(m.dolar.valor, 4) + "</p>" : "") + "</div>" +
       '<div class="ferr"><h3>Alerta de preço</h3><p class="sub">Avisamos aqui na mesa quando o indicador passar do preço que você quer.</p>' +
       '<form class="alerta-f" id="alerta-f"><select name="p">' + opcoes(["Milho", "Soja"]) + '</select><select name="dir">' + opcoes([["acima", "chegar a"], ["abaixo", "cair para"]]) + '</select><input name="v" inputmode="decimal" placeholder="R$ por saca"><button class="bt bt--ouro bt--mini">Criar alerta</button></form>' +
       '<ul class="alertas">' + (al.length ? al.map((a, i) => "<li>" + esc(a.p) + " " + (a.dir === "acima" ? "chegar a" : "cair para") + " <b>" + real(a.v) + '</b> <button type="button" class="link" data-del="' + i + '">apagar</button></li>').join("") : '<li class="sub">Nenhum alerta ainda.</li>') + "</ul></div>";
+    ondeVender($("#onde-vender"));
     $("#alerta-f").onsubmit = (e) => {
       e.preventDefault(); const f = Object.fromEntries(new FormData(e.target)); const v = num(f.v); if (!v) return alert("Informe o preço.");
       al.push({ p: f.p, dir: f.dir, v }); localStorage.setItem(AKEY(), JSON.stringify(al)); avisar("Alerta criado."); telaMercado();

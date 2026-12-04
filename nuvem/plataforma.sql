@@ -29,7 +29,7 @@ create table if not exists public.ofertas (
   produto text not null,
   sacas numeric not null check (sacas > 0),
   preco numeric,
-  modalidade text not null default 'fisico' check (modalidade in ('fisico','futuro')),
+  modalidade text not null default 'fisico' check (modalidade in ('fisico','futuro','barter')),
   entrega text default '',
   cidade text default '',
   frete text default 'FOB',
@@ -55,6 +55,10 @@ create table if not exists public.propostas (
   criado_em timestamptz not null default now(),
   atualizado_em timestamptz not null default now()
 );
+
+-- quem já criou o banco antes: libera a troca por insumo (barter)
+alter table public.ofertas drop constraint if exists ofertas_modalidade_check;
+alter table public.ofertas add constraint ofertas_modalidade_check check (modalidade in ('fisico','futuro','barter'));
 
 create index if not exists ofertas_situacao on public.ofertas (situacao);
 create index if not exists propostas_oferta on public.propostas (oferta_id);
